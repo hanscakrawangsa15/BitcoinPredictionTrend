@@ -1,0 +1,7 @@
+Model,Deskripsi,N Fitur,Accuracy,Precision,Recall,F1-Weighted
+A,Logistic Regression,220,0.4907,0.478,0.3568,0.4817
+B,LSTM + Daily Return Only,1,0.5324,0.5174,0.77,0.5055
+C,LSTM + 11 Indikator Teknikal,11,0.4954,0.4936,0.9108,0.3943
+D,LSTM + Teknikal + News Sentiment (news_sentiment_detail),12,0.4954,0.4938,0.9343,0.3799
+E,LSTM + Teknikal + Fear/Greed,12,0.4954,0.4936,0.9108,0.3943
+F,LSTM + Teknikal + Sentiment (news_sentiment_detail) + Fear/Greed,13,0.5208,0.5096,0.7512,0.4949

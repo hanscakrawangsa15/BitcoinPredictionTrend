@@ -1,0 +1,99 @@
+# Bitcoin Trend
+
+**Prediksi arah harian harga Bitcoin dengan LSTM, sentimen berita berbasis LLM, dan Fear and Greed Index, lengkap dengan evaluasi yang tidak menyenangkan hati.**
+
+Repositori ini adalah kode, data, dan situs web dari Tugas Akhir *Sistem Prediksi Tren Harga Bitcoin Berbasis LSTM dengan Integrasi Sentimen Berita Berbasis LLM dan Fear and Greed Index* (Departemen Sistem Informasi, ITS). Pertanyaannya sederhana: apakah sentimen berita membantu LSTM menebak apakah Bitcoin naik atau turun besok? Jawaban penelitian ini jujur dan ketat: **pada data ini, tidak terbukti.** Nilai proyek ini ada pada protokol evaluasinya, bukan pada klaim akurasi.
+
+> **Bukan saran investasi.** Keluaran sistem tidak lebih baik daripada tebakan acak dan tidak boleh dipakai sebagai sinyal transaksi.
+
+## Temuan utama
+
+| Pertanyaan | Hasil |
+|---|---|
+| Apakah skor sentimen LLM konsisten? | Ya. Kappa berbobot antar-prompt 0,842 sampai 0,897 pada 1.826 hari berberita |
+| Apakah sesuai dengan penilaian manusia? | Sedang. Kappa berbobot 0,487 pada 654 hari berlabel manual; FinBERT 0,325, CryptoBERT 0,031 |
+| Apakah sentimen meningkatkan prediksi? | Tidak terdeteksi. Pada rata-rata 10 seed, Model F (semua fitur) lawan Model C (teknikal) selisih −1,0 poin F1; 15 uji Wilcoxon-Holm tidak ada yang signifikan |
+| Seberapa baik model? | Di sekitar AUC acak (0,488 sampai 0,521); walk-forward 0,506 |
+| Backtesting 433 hari uji | Model F −1,47% (−4,65% setelah biaya) lawan Buy and Hold −20,56%; tidak berbeda dari sinyal acak (p = 0,36) |
+| Apakah penjelasan dipahami pengguna? | Belum terbukti. SUS 62,9 (n = 30), pemahaman objektif 1,9 dari 6 |
+
+Satu seed dapat menampilkan peningkatan +9,54 poin F1 untuk sentimen, yang hilang pada 10 seed. Itu inti sumbangan penelitian ini: evaluasi multi-seed, ambang keputusan beku, kontrol label diacak, block bootstrap, walk-forward, dan uji permutasi.
+
+## Cara kerja
+
+```
+Berita (GDELT, CoinDesk)  ──►  Skor sentimen −10..+10 (Claude Haiku 4.5, zero-shot, 3 prompt)  ─┐
+Harga & metrik (Coin Metrics) ► 11 indikator teknikal                                          ├─► LSTM 2×64, jendela 20 hari ─► P(naik) ─► penjelasan
+Fear and Greed Index  ───────►  skala 0..1                                                     ─┘      (13 fitur, Model A–F)           (oklusi + LLM + validator)
+```
+
+- **Model A sampai F** menguji kombinasi fitur teknikal, sentimen, dan FGI (ablation study), masing-masing 10 seed.
+- **Validasi manusia** untuk skor sentimen: 654 hari berlabel manual, label ulang buta, dua penilai tamu, pembanding FinBERT dan CryptoBERT.
+- **Lapisan penjelas** memakai atribusi oklusi, narasi LLM, dan validator angka, dengan templat cadangan.
+
+## Struktur repositori
+
+| Folder | Isi |
+|---|---|
+| `notebooks/` | Notebook utama: pengambilan data, sentimen, pelatihan Model A–F, evaluasi, dan backtesting |
+| `scripts/` | Pipeline data (pembersihan berita, GDELT, sentimen harian) dan modul model |
+| `data/` | Data bersih dan hasil: berita, sentimen harian, label manual, metrik harga, artefak model |
+| `tools/` | Alat pelabelan manual (`labeler`) dan evaluasi kesepakatan skor (`sentiment_eval`) |
+| `analysis/` | Analisis kuesioner SUS dan pemahaman |
+| `webapp/` | Situs web prediksi (FastAPI), tes, dan konfigurasi deploy |
+| `docs/` | Rancangan dan rencana pengembangan situs |
+
+## Mulai cepat
+
+### Situs web
+
+```bash
+cd webapp
+uv venv --python 3.12 .venv && source .venv/bin/activate
+uv pip install -r requirements-dev.txt
+echo 'ANTHROPIC_API_KEY=...' > .env            # tidak ikut git
+python -m app.jobs --prices-only               # harga dan grafik tanpa model dan tanpa API key
+uvicorn app.main:app --port 8000               # http://127.0.0.1:8000
+```
+
+Prediksi penuh membutuhkan artefak model di `data/model_artifacts/`; rinciannya di [webapp/README.md](webapp/README.md).
+
+### Menjalankan ulang penelitian
+
+```bash
+pip install -r scripts/model/requirements.txt
+jupyter lab notebooks/Tugas_Akhir_Hans_Bitcoin_Prediction_Trend.ipynb
+```
+
+Notebook semula dijalankan di Google Colab; jalur Drive di sel awal perlu disesuaikan bila dijalankan lokal. Skor sentimen disimpan di cache (`data/sentiment_cache*.csv`) sehingga hasil dapat direplikasi tanpa memanggil ulang LLM. Claude Haiku 4.5 berstatus legacy dengan penghentian paling cepat 15 Oktober 2026.
+
+### Tes
+
+```bash
+cd webapp && pytest && npm install && npm run test:js
+```
+
+## Data dan privasi
+
+- Data kuesioner mentah dan identitas responden **tidak** disertakan; hanya hasil agregat.
+- Label manual berisi penilaian peneliti atas judul berita; judul berasal dari sumber publik.
+- Berkas besar (`data/news_combined.csv`, `data/model_artifacts/`) dapat dipindah ke Git LFS sebelum diunggah.
+
+## Catatan model dan lisensi data
+
+- FinBERT (`ProsusAI/finbert`) berlisensi CC BY-NC-SA 4.0 dan CryptoBERT (`ElKulako/cryptobert`) MIT; keduanya hanya dipakai sebagai pembanding.
+- Kode dan dokumentasi berlisensi [MIT](LICENSE). Lisensi ini tidak mencakup judul berita dan data pihak ketiga (GDELT, CoinDesk, Coin Metrics, Fear and Greed Index), yang tetap tunduk pada ketentuan sumbernya.
+
+## Lisensi
+
+MIT. Lihat [LICENSE](LICENSE).
+
+## Sitasi
+
+Jika memakai repositori ini, kutip Tugas Akhir: Hans Christian Cakrawangsa, *Sistem Prediksi Tren Harga Bitcoin Berbasis LSTM dengan Integrasi Sentimen Berita Berbasis LLM dan Fear and Greed Index*, Institut Teknologi Sepuluh Nopember, 2026.
+
+---
+
+### English summary
+
+A research codebase and web app testing whether LLM-derived news sentiment and the Fear and Greed Index improve LSTM prediction of Bitcoin's daily direction. Under a strict protocol (10 seeds, frozen threshold, shuffled-label control, block bootstrap, walk-forward, permutation tests), **no reliable improvement is found**; models sit near chance (AUC ≈ 0.5). The contribution is the evaluation protocol. Not financial advice.

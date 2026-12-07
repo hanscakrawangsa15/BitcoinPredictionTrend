@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.coinbase.com https://pzpldabfnatehnsjqxqw.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kuesioner — Bitcoin Trend</title>
+  <link rel="icon" href="/static/img/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/static/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png">
+  <meta name="description" content="Kuesioner dan masukan pengguna untuk pengembangan situs prediksi tren harga Bitcoin.">
+  <link rel="preload" href="/static/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/app.css">
+  <script src="/static/js/app-config.js"></script>
+</head>
+<body class="page-survey no-webgl">
+  <div class="notice-bar" role="note"><span class="notice-text">Angka ini hanyalah prediksi, bukan saran investasi. Kami tidak bertanggung jawab apabila terjadi kerugian atas investasi yang dilakukan.</span></div>
+  <header class="topbar">
+    <a class="brand" href="/">Bitcoin&nbsp;Trend</a>
+    <nav id="main-nav" aria-label="Utama"><a href="/">Prediksi</a><a href="/latar-belakang">Latar Belakang</a><a href="/retrospektif">Retrospektif</a><a href="/riset">Riset</a><a href="/metodologi">Metodologi</a><a href="/kuesioner" aria-current="page">Kuesioner</a><a href="/tentang">Tentang</a><div class="nav-tools"><div class="tool"><span class="tool-label">Ukuran teks</span><div class="text-size" role="group" aria-label="Ukuran teks"><button id="font-dec" class="icon-btn" type="button" aria-label="Perkecil teks">A<small>−</small></button><button id="font-inc" class="icon-btn" type="button" aria-label="Perbesar teks">A<small>+</small></button></div></div><div class="tool"><span class="tool-label">Tema</span><button id="theme-toggle" class="icon-btn" type="button" aria-label="Ganti tema terang/gelap">◐</button></div></div></nav>
+    <button id="nav-toggle" class="icon-btn nav-toggle" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="main-nav"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </header>
+  <main>
+    <article class="prose">
+      <h1 style="font-size:clamp(1.8rem,6vw,2.6rem)">Kuesioner</h1>
+      <p>Bantu saya menilai apakah informasi di situs ini berguna dan apa yang perlu ditingkatkan. Sekitar 8 menit. Semua pertanyaan
+      yang tampil wajib diisi, dan Anda hanya perlu mengisi sekali. Sebaiknya isi setelah Anda mencoba situs ini, termasuk panel
+      "Dari mana prediksi ini datang".</p>
+      <div id="survey-root"><p class="muted">Memuat kuesioner…</p></div>
+    </article>
+  </main>
+  <footer class="footer"><p><strong>Bukan saran investasi.</strong> Hasil ini berasal dari penelitian tugas akhir.</p>  <div class="foot-bar"><a class="foot-brand" href="/"><img src="/static/img/icon.svg" alt="" width="36" height="36">Bitcoin&nbsp;Trend</a><nav class="foot-nav" aria-label="Halaman situs"><a href="/">Prediksi</a><a href="/latar-belakang">Latar Belakang</a><a href="/retrospektif">Retrospektif</a><a href="/riset">Riset</a><a href="/metodologi">Metodologi</a><a href="/kuesioner" aria-current="page">Kuesioner</a><a href="/tentang">Tentang</a></nav></div>
+  </footer>
+  <script type="module" src="/static/js/kuesioner.js"></script>
+  <script type="module" src="/static/js/notice.js"></script>
+  <script type="module" src="/static/js/visits.js"></script>
+</body>
+</html>

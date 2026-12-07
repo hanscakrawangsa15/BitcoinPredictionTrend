@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pelabelan Sentimen Harian</title>
+<style>
+:root{
+  --bg:#f6f5f2; --surface:#fff; --ink:#1d1c1a; --muted:#6b6862; --line:#dcd9d2;
+  --accent:#1d1c1a; --accent-ink:#fff; --neg:#c0392b; --pos:#1f8a5b; --focus:#b8860b;
+  --mid:#eceae4; --on-color:#fff; --scrim:rgb(0 0 0/.5); --zero:#7a766d; --mix-base:#444;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#141311; --surface:#1d1c19; --ink:#ece9e2; --muted:#9a968d; --line:#35332e;
+    --accent:#ece9e2; --accent-ink:#141311; --neg:#e0675a; --pos:#43b88a; --focus:#e6c068; --mid:#2a2824;--zero:#8a867d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input{font:inherit;color:inherit}
+a{color:inherit}
+a.btn{display:inline-block;text-decoration:none}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.wrap{max-width:920px;margin:0 auto;padding:0 16px 80px}
+header.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 0}
+.bar-in{max-width:920px;margin:0 auto;padding:0 16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+h1{font-size:1rem;margin:0;font-weight:650}
+.prog{flex:1 1 220px;min-width:180px}
+.prog small{color:var(--muted);display:block;font-size:.78rem}
+.meter{height:6px;background:var(--mid);border-radius:3px;overflow:hidden;margin-top:4px}
+.meter i{display:block;height:100%;background:var(--accent);width:0}
+.btn{border:1px solid var(--line);background:var(--surface);padding:7px 12px;border-radius:8px;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.btn[disabled]{opacity:.45;cursor:default}
+.day{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:20px 0 6px}
+.day h2{margin:0;font-size:1.5rem;font-variant-numeric:tabular-nums}
+.day .sub{color:var(--muted);font-size:.9rem}
+.avg{margin-left:auto;text-align:right}
+.avg b{font-size:1.5rem;font-variant-numeric:tabular-nums;display:block;line-height:1.1}
+.avg small{color:var(--muted)}
+.card{scroll-margin-top:84px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px}
+.card.done{border-color:color-mix(in srgb,var(--pos) 45%,var(--line))}
+.num{color:var(--muted);font-size:.8rem}
+.card h3{margin:2px 0 4px;font-size:1.1rem;line-height:1.35}
+.meta{color:var(--muted);font-size:.85rem;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.meta a{color:inherit;word-break:break-all}
+.body{margin:12px 0 0;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:10px 12px;font-size:.93rem;max-height:9.5em;overflow:hidden;white-space:pre-wrap;position:relative}
+.body.open{max-height:none}
+.find{margin-top:10px;display:flex;flex-direction:column;gap:8px}.row2{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row2 input{flex:1 1 280px;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.note{margin:12px 0 0;padding:10px 12px;border:1px dashed var(--line);border-radius:8px;color:var(--muted);font-size:.9rem}
+.tr-title{margin:0 0 4px;font-size:1rem;color:var(--muted);font-style:italic}
+.btn.sm{padding:4px 10px;font-size:.85rem;margin-top:10px}
+.auto{display:flex;gap:6px;align-items:center;font-size:.88rem;cursor:pointer}
+.more{margin-top:6px;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;padding:0}
+.scale{display:flex;flex-wrap:wrap;gap:4px;margin-top:14px;align-items:center}
+.scale button{width:34px;height:34px;border:1px solid var(--line);border-radius:6px;background:var(--surface);cursor:pointer;font-variant-numeric:tabular-nums;font-size:.82rem;padding:0}
+.scale button:hover{border-color:var(--ink)}
+.scale button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:var(--on-color);font-weight:700}
+.ends{display:flex;justify-content:space-between;color:var(--muted);font-size:.75rem;margin-top:4px;max-width:calc(21*38px)}
+.row{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.row input{width:76px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);text-align:center;font-variant-numeric:tabular-nums}
+.row .state{color:var(--muted);font-size:.85rem}
+.gate{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:.9rem}
+.gate.block{border-color:var(--focus)}
+.gate:empty{display:none}
+.foot{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;align-items:center}
+.foot .hint{color:var(--muted);font-size:.85rem;margin-left:auto}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);max-width:440px;width:calc(100% - 32px)}
+dialog::backdrop{background:var(--scrim)}
+dialog label{display:block;margin:12px 0 4px;font-size:.85rem;color:var(--muted)}
+dialog input{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:8px;font-size:.88rem;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+@media (max-width:560px){.scale button{width:calc((100% - 5*4px)/6);height:38px}.ends{display:none}.avg{margin-left:0;text-align:left}}
+.guide{margin:12px 0;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+.guide>summary{cursor:pointer;padding:10px 12px;font-weight:600;list-style:none}
+.guide>summary::-webkit-details-marker{display:none}
+.guide>summary::before{content:"+ ";color:var(--muted)}
+.guide[open]>summary::before{content:"\2212 "}
+.guide .gb{padding:0 12px 12px;font-size:.88rem}
+.guide table{width:100%;border-collapse:collapse;margin:6px 0 10px}
+.guide td{padding:5px 6px;border-top:1px solid var(--line);vertical-align:top}
+.guide td:first-child{white-space:nowrap;font-weight:650;width:4.2em}
+.guide ul{margin:4px 0 0;padding-left:1.2em}
+.guide li{margin:3px 0}
+.guide .g-pos td:first-child{color:var(--pos)}.guide .g-neg td:first-child{color:var(--neg)}
+</style>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+  <h1>Pelabelan sentimen harian</h1>
+  <div class="prog">
+    <small id="progText">Memuat…</small>
+    <div class="meter"><i id="meter"></i></div>
+  </div>
+  <label class="auto"><input type="checkbox" id="autoTr"> Terjemahkan otomatis</label>
+  <button class="btn" id="btnSet">Atur rentang hari</button>
+  <a class="btn" href="/export/daily" download>CSV harian</a>
+  <a class="btn" href="/export/news" download>CSV per berita</a>
+</div></header>
+
+<main class="wrap">
+  <div class="day">
+    <h2 id="dDate">—</h2>
+    <span class="sub" id="dSub"></span>
+    <div class="avg"><b id="dAvg">–</b><small id="dAvgSub">rata-rata hari ini</small></div>
+  </div>
+  <div id="gate" class="gate" role="status"></div>
+  <details class="guide" id="guide">
+    <summary>Panduan skala -10 sampai +10</summary>
+    <div class="gb">
+      <p>Nilai arah dan dampak berita terhadap Bitcoin dari isi judulnya, bukan seberapa heboh kata-katanya. Jangan memakai pengetahuan tentang harga setelahnya.</p>
+      <table>
+    <tr class="g-pos"><td>+10</td><td>Sangat positif, peristiwa besar: harga rekor baru, regulasi besar yang sangat menguntungkan</td></tr>
+    <tr class="g-pos"><td>+9, +8</td><td>Sangat positif: persetujuan ETF, adopsi institusi berskala besar</td></tr>
+    <tr class="g-pos"><td>+7</td><td>Positif kuat: institusi besar membeli signifikan, regulasi jelas menguntungkan</td></tr>
+    <tr class="g-pos"><td>+6, +5</td><td>Positif: harga naik jelas, kemitraan atau peluncuran produk yang menguntungkan</td></tr>
+    <tr class="g-pos"><td>+4, +3</td><td>Positif sedang: minat korporasi atau institusi, adopsi kecil sampai menengah</td></tr>
+    <tr class="g-pos"><td>+2</td><td>Sedikit positif: optimisme hati-hati, kabar baik kecil</td></tr>
+    <tr class="g-pos"><td>+1</td><td>Condong positif: nada agak mendukung, dampak nyaris tidak ada</td></tr>
+    <tr class=""><td>0</td><td>Netral: informasi, statistik, atau laporan teknis tanpa arah jelas</td></tr>
+    <tr class="g-neg"><td>-1</td><td>Condong negatif: nada agak khawatir, dampak nyaris tidak ada</td></tr>
+    <tr class="g-neg"><td>-2</td><td>Sedikit negatif: kekhawatiran ringan, kemunduran kecil, pertanyaan bernada waspada</td></tr>
+    <tr class="g-neg"><td>-4, -3</td><td>Negatif sedang: kekhawatiran regulasi, sentimen institusi melemah</td></tr>
+    <tr class="g-neg"><td>-6, -5</td><td>Negatif: harga turun jelas, masalah keamanan atau operasional</td></tr>
+    <tr class="g-neg"><td>-7</td><td>Negatif kuat: penurunan tajam, gugatan atau tekanan regulasi serius</td></tr>
+    <tr class="g-neg"><td>-8, -9</td><td>Sangat negatif: peretasan besar, penipuan, larangan oleh regulator</td></tr>
+    <tr class="g-neg"><td>-10</td><td>Sangat negatif, peristiwa besar: keruntuhan bursa, kehancuran pasar, larangan total</td></tr>
+      </table>
+      <ul>
+        <li><b>Pertanyaan retoris atau bernada waspada</b> ("Bukan saatnya beli?"): -2 sampai +2.</li>
+        <li><b>Clickbait</b> yang membesarkan kejadian kecil: nilai kejadiannya, bukan kata-katanya.</li>
+        <li><b>Ramalan atau opini analis</b> bernilai lebih kecil daripada peristiwa yang sudah terjadi.</li>
+        <li><b>Aset atau perusahaan terkait</b>: nilai dari dampaknya ke Bitcoin; kalau hanya menyebut Bitcoin sambil lalu, mendekati 0.</li>
+        <li><b>Berita campur</b>: ambil arah dominan, lalu kurangi besarnya.</li>
+        <li>Pakai 0 dengan jujur, dan simpan ±9 sampai ±10 untuk peristiwa yang benar-benar besar.</li>
+      </ul>
+    </div>
+  </details>
+  <div id="list"></div>
+  <div class="foot">
+    <button class="btn" id="prev">Hari sebelumnya</button>
+    <button class="btn" id="next">Hari berikutnya</button>
+    <button class="btn primary" id="nextTodo">Ke hari yang belum diisi</button>
+    <span class="hint">Enter di kolom angka = simpan. Klik angka pada skala = simpan. Klik angka yang sama = hapus label.</span>
+  </div>
+</main>
+
+<dialog id="dlg">
+  <form method="dialog">
+    <strong>Rentang hari yang dilabeli</strong>
+    <label for="sStart">Mulai dari tanggal (dihitung mundur ke masa lalu; default: berita terbaru)</label>
+    <input id="sStart" type="date">
+    <label for="sN">Jumlah hari</label>
+    <input id="sN" type="number" min="1" max="3405">
+    <p style="font-size:.85rem;color:var(--muted)" id="sInfo"></p>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" value="cancel">Batal</button><button class="btn primary" value="ok" id="sOk">Terapkan</button></div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+
+let ALL = [];            // [tanggal, ditampilkan, sudah dilabeli]
+let range = [];          // tanggal yang masuk rentang kerja
+let idx = 0;
+let cfg = store.get("cfg3", { start: null, n: 1000 });
+const extractCache = new Map();
+const tr = new Map();          // id -> {on, title, text}
+const orig = new Map();        // id -> teks asli artikel
+let auto = store.get("auto", false);
+
+function color(v) {  // -10 merah ... 0 netral ... +10 hijau
+  if (v === 0) return "var(--zero)";
+  const p = Math.round(40 + 60 * Math.abs(v) / 10);
+  return `color-mix(in srgb, ${v < 0 ? "var(--neg)" : "var(--pos)"} ${p}%, var(--mix-base))`;
+}
+function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), 1800); }
+const fmtDate = (d) => new Date(d + "T00:00:00").toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+const fmtAvg = (v) => v == null ? "–" : (v > 0 ? "+" : "") + v.toFixed(2).replace(".", ",");
+
+async function api(path, opt) { const r = await fetch(path, opt); if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status); return r.json(); }
+
+function buildRange() {
+  // dari tanggal terbaru mundur ke masa lalu: berita terbaru lebih sering masih bisa dibuka
+  const start = cfg.start || ALL[ALL.length - 1][0];
+  let i = ALL.length - 1;
+  while (i > 0 && ALL[i][0] > start) i--;
+  range = ALL.slice(Math.max(0, i - cfg.n + 1), i + 1).map((d) => d[0]).reverse();
+}
+function progress() {
+  const set = new Map(ALL.map((d) => [d[0], d]));
+  const done = range.filter((d) => set.get(d)[2] === set.get(d)[1]).length;
+  $("#progText").textContent = `${done} dari ${range.length} hari selesai (${range[0] ?? ""} sampai ${range[range.length - 1] ?? ""})`;
+  $("#meter").style.width = (range.length ? 100 * done / range.length : 0) + "%";
+  return { done, set };
+}
+
+// Hari pertama dalam rentang yang beritanya belum terisi semua. Tidak boleh melewatinya; hari sebelumnya boleh ditinjau.
+function frontier() {
+  const set = new Map(ALL.map((d) => [d[0], d]));
+  const f = range.findIndex((d) => set.get(d)[2] < set.get(d)[1]);
+  return f < 0 ? range.length - 1 : f;
+}
+function updateNav() {
+  const set = new Map(ALL.map((d) => [d[0], d]));
+  const f = frontier(), cur = set.get(range[idx]);
+  const incomplete = cur[2] < cur[1];
+  const allDone = range.every((d) => set.get(d)[2] === set.get(d)[1]);
+  $("#prev").disabled = idx === 0;
+  $("#next").disabled = idx >= f || (idx === f && incomplete) || idx === range.length - 1;
+  $("#next").title = $("#next").disabled && incomplete ? "Isi semua berita hari ini dulu" : "";
+  $("#nextTodo").disabled = allDone || (idx === f);
+  let maxTouched = -1; range.forEach((d, i) => { if (set.get(d)[2] > 0) maxTouched = Math.max(maxTouched, i); });
+  const skipped = range.filter((d, i) => i <= maxTouched && i !== idx && set.get(d)[2] < set.get(d)[1]).length;
+  const g = $("#gate");
+  if (incomplete) {
+    g.className = "gate block";
+    g.textContent = `Isi ${cur[1] - cur[2]} berita yang tersisa hari ini untuk membuka hari berikutnya.` + (skipped ? ` Masih ada ${skipped} hari lain yang terlewat; selesaikan dari yang paling awal.` : "");
+  } else if (idx < f) {
+    g.className = "gate";
+    g.textContent = `Hari ini sudah lengkap. Lanjut dengan "Hari berikutnya", atau "Ke hari yang belum diisi" untuk langsung ke hari pertama yang belum lengkap.`;
+  } else if (allDone) {
+    g.className = "gate";
+    g.textContent = "Semua hari dalam rentang sudah lengkap.";
+  } else { g.className = "gate"; g.textContent = ""; }
+}
+
+async function refreshDays() { ALL = await api("/api/days"); }
+
+async function showDay(i, focus) {
+  await refreshDays();
+  idx = Math.max(0, Math.min(range.length - 1, frontier(), i));   // tidak boleh melompati hari yang belum lengkap
+  const d = range[idx];
+  store.set("last", d);
+  const data = await api("/api/day?date=" + d);
+  render(data);
+  progress();
+  updateNav();
+  data.items.forEach((it) => { loadContent(it); if (auto) ensureTr(it.id); });
+  if (focus) $("#list input")?.focus();
+}
+
+function render(data) {
+  $("#dDate").textContent = fmtDate(data.date);
+  $("#dSub").textContent = `Hari ${idx + 1} dari ${range.length} · ${data.total} berita terbit` + (data.total > data.items.length ? `, ditampilkan ${data.items.length}` : "");
+  $("#dAvg").textContent = fmtAvg(data.mean);
+  const n = data.items.filter((x) => x.label != null).length;
+  $("#dAvgSub").textContent = `rata-rata dari ${n} dari ${data.items.length} berita`;
+  $("#list").innerHTML = data.items.map((it, k) => card(it, k)).join("");
+}
+
+function card(it, k) {
+  const btns = [];
+  for (let v = -10; v <= 10; v++) btns.push(`<button type="button" data-v="${v}" style="--c:${color(v)}" aria-pressed="${it.label === v}" aria-label="Label ${v}">${v > 0 ? "+" + v : v}</button>`);
+  return `<article class="card ${it.label != null ? "done" : ""}" data-id="${it.id}">
+    <div class="num">Berita ${k + 1}</div>
+    <h3>${esc(it.title)}</h3>${tr.get(it.id)?.on && tr.get(it.id).title ? `<div class="tr-title">${esc(tr.get(it.id).title)}</div>` : ""}
+    <div class="meta"><span>${esc(it.source)}</span>${it.url ? `<a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">${esc(it.url)}</a>` : `<span>tanpa URL</span>`}</div>
+    <button type="button" class="btn sm" data-tr>${tr.get(it.id)?.on ? "Tampilkan asli" : "Terjemahkan ke Indonesia"}</button>
+    <div class="content" data-slot><div class="note">Memuat isi artikel…</div></div>
+    <div class="scale" role="group" aria-label="Skala sentimen -10 sampai +10">${btns.join("")}</div>
+    <div class="ends"><span>-10 sangat negatif</span><span>0 netral</span><span>+10 sangat positif</span></div>
+    <div class="row"><label for="in${it.id}" class="num">Ketik angka</label>
+      <input id="in${it.id}" inputmode="numeric" autocomplete="off" value="${it.label ?? ""}" aria-label="Ketik label -10 sampai 10, lalu Enter">
+      <span class="state">${it.label != null ? "Tersimpan" : "Belum dilabeli"}</span></div>
+  </article>`;
+}
+
+const itemById = new Map();
+// Alat bantu saat isi tidak terambil: cari judul di Google (tab baru) lalu tempel tautan yang berhasil dibuka.
+function findTools(it) {
+  const g = "https://www.google.com/search?q=" + encodeURIComponent(it.title);
+  return `<div class="find"><div class="row2"><a class="btn" href="${g}" target="_blank" rel="noopener noreferrer">Cari judul di Google</a></div>
+    <div class="row2"><input data-alt-in type="url" placeholder="Tempel tautan yang bisa dibuka (TradingView, Cryptonews, dll.), lalu Enter" value="${esc(it.alt || "")}" aria-label="Tautan pengganti">
+    <button type="button" class="btn" data-alt-set>Pakai tautan ini</button>${it.alt ? `<button type="button" class="btn" data-alt-clear>Hapus</button>` : ""}</div></div>`;
+}
+async function loadContent(it) {
+  itemById.set(it.id, it);
+  const slot = document.querySelector(`.card[data-id="${it.id}"] [data-slot]`);
+  if (!slot) return;
+  if (!it.url && !it.alt) { slot.innerHTML = `<div class="note">Baris ini tidak punya URL, jadi isi tidak bisa diambil. Nilai berdasarkan judul saja, atau cari judulnya di Google.${findTools(it)}</div>`; return; }
+  let r = extractCache.get(it.id);
+  if (!r) { r = api("/api/extract?id=" + it.id).catch((e) => ({ ok: false, reason: "Gagal menghubungi server lokal." })); extractCache.set(it.id, r); }
+  const res = await r;
+  const now = document.querySelector(`.card[data-id="${it.id}"] [data-slot]`);
+  if (!now) return;
+  if (res.ok) {
+    const same = res.title && res.title.trim().toLowerCase() === it.title.trim().toLowerCase();
+    const via = res.via === "arsip" ? "Isi diambil dari salinan arsip (Wayback Machine) karena situs asli tidak bisa dibuka." : res.via === "manual" ? "Isi diambil dari tautan pengganti yang Anda tempel." : "";
+    now.innerHTML = (via ? `<div class="meta" style="margin-top:10px">${via} <a href="${esc(res.via_url)}" target="_blank" rel="noopener noreferrer">Buka sumbernya</a></div>` : "") +
+      (res.title && !same ? `<div class="meta" style="margin-top:10px">Judul di halaman: ${esc(res.title)}</div>` : "") +
+      `<div class="body">${esc(res.text)}</div>` + `<button type="button" class="more" data-more>Tampilkan semua</button>` + (it.alt ? findTools(it) : "");
+    orig.set(it.id, res.text); applyTr(it.id);
+    const b = now.querySelector(".body");
+    if (b.scrollHeight <= b.clientHeight + 4) now.querySelector("[data-more]").remove();
+  } else {
+    now.innerHTML = `<div class="note">${esc(res.reason || "Isi tidak bisa diambil.")} Buka tautan untuk membacanya sendiri, atau cari judulnya di Google lalu tempel tautan yang bisa dibuka.
+      ${it.url ? `<div style="margin-top:8px"><a class="btn" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">Buka artikel asli di tab baru</a></div>` : ""}${findTools(it)}</div>`;
+  }
+}
+
+function applyTr(id) {
+  const c = document.querySelector(`.card[data-id="${id}"]`); if (!c) return;
+  const t = tr.get(id), on = !!t?.on;
+  c.querySelector(".tr-title")?.remove();
+  if (on && t.title) c.querySelector("h3").insertAdjacentHTML("afterend", `<div class="tr-title">${esc(t.title)}</div>`);
+  c.querySelector("[data-tr]").textContent = on ? "Tampilkan asli" : "Terjemahkan ke Indonesia";
+  const body = c.querySelector(".body");
+  if (body && orig.has(id)) body.textContent = on && t.text ? t.text : orig.get(id);
+}
+async function ensureTr(id, toggle) {
+  let t = tr.get(id);
+  if (t?.loaded) { if (toggle) { t.on = !t.on; applyTr(id); } return; }
+  if (t?.busy) return;
+  tr.set(id, t = { busy: true });
+  const btn = document.querySelector(`.card[data-id="${id}"] [data-tr]`); if (btn) { btn.textContent = "Menerjemahkan…"; btn.disabled = true; }
+  let r; try { r = await api("/api/translate?id=" + id); } catch { r = { ok: false, reason: "Gagal menghubungi server lokal." }; }
+  if (!r.ok) { tr.delete(id); toast(r.reason); } else tr.set(id, { loaded: true, on: true, title: r.title, text: r.text });
+  const b2 = document.querySelector(`.card[data-id="${id}"] [data-tr]`); if (b2) b2.disabled = false;
+  applyTr(id);
+}
+
+async function save(id, label) {
+  try {
+    const data = await api("/api/label", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, label }) });
+    const keep = document.activeElement?.closest?.(".card")?.dataset.id;
+    const contents = new Map([...document.querySelectorAll(".card")].map((c) => [c.dataset.id, c.querySelector("[data-slot]").innerHTML]));
+    render(data);
+    document.querySelectorAll(".card").forEach((c) => { c.querySelector("[data-slot]").innerHTML = contents.get(c.dataset.id); });
+    await refreshDays(); progress(); const wasDone = data.items.every((x) => x.label != null); updateNav();
+    toast(label == null ? "Label dihapus" : wasDone ? `Tersimpan: ${label > 0 ? "+" : ""}${label}. Hari ini lengkap, lanjut ke hari berikutnya.` : `Tersimpan: ${label > 0 ? "+" : ""}${label}`);
+    // pindah ke berita berikutnya yang belum dilabeli di hari ini
+    const next = data.items.find((x) => x.label == null);
+    if (label != null && next) document.getElementById("in" + next.id)?.focus();
+    else if (keep) document.getElementById("in" + keep)?.focus();
+  } catch (e) { toast("Gagal menyimpan: " + e.message); }
+}
+
+async function setAlt(id, url) {
+  url = url.trim();
+  if (url && !/^https?:\/\//i.test(url)) return toast("Tautan harus diawali http:// atau https://");
+  try {
+    await api("/api/override", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, url }) });
+  } catch (e) { return toast("Gagal menyimpan tautan: " + e.message); }
+  const it = itemById.get(id); it.alt = url || null;
+  extractCache.delete(id); tr.delete(id); orig.delete(id);
+  const slot = document.querySelector(`.card[data-id="${id}"] [data-slot]`);
+  if (slot) slot.innerHTML = `<div class="note">Mengambil isi dari tautan…</div>`;
+  loadContent(it);
+  if (auto && url) ensureTr(id);
+}
+$("#list").addEventListener("click", (e) => {
+  const card = e.target.closest(".card"); if (!card) return;
+  const id = +card.dataset.id;
+  if (e.target.closest("[data-more]")) { const b = card.querySelector(".body"); const o = b.classList.toggle("open"); e.target.textContent = o ? "Ciutkan" : "Tampilkan semua"; return; }
+  if (e.target.closest("[data-tr]")) return ensureTr(id, true);
+  if (e.target.closest("[data-alt-set]")) return setAlt(id, card.querySelector("[data-alt-in]").value);
+  if (e.target.closest("[data-alt-clear]")) return setAlt(id, "");
+  const btn = e.target.closest(".scale button");
+  if (btn) { const v = +btn.dataset.v; save(id, btn.getAttribute("aria-pressed") === "true" ? null : v); }
+});
+$("#list").addEventListener("keydown", (e) => {
+  const inp = e.target.closest("input"); if (!inp) return;
+  const id = +inp.closest(".card").dataset.id;
+  if (inp.matches("[data-alt-in]")) { if (e.key === "Enter") { e.preventDefault(); setAlt(id, inp.value); } return; }
+  if (e.key === "Enter") {
+    e.preventDefault();
+    const t = inp.value.trim().replace("−", "-");
+    if (t === "") return save(id, null);
+    if (!/^[+-]?\d{1,2}$/.test(t) || Math.abs(+t) > 10) return toast("Isi bilangan bulat -10 sampai 10");
+    save(id, +t);
+  } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+    e.preventDefault();
+    const cur = inp.value.trim() === "" ? 0 : +inp.value;
+    inp.value = Math.max(-10, Math.min(10, cur + (e.key === "ArrowUp" ? 1 : -1)));
+  }
+});
+
+$("#prev").onclick = () => showDay(idx - 1);
+$("#next").onclick = () => showDay(idx + 1);
+$("#nextTodo").onclick = async () => { await refreshDays(); showDay(frontier(), true); };
+
+// pengaturan rentang
+const dlg = $("#dlg");
+function info() {
+  const s = $("#sStart").value || ALL[ALL.length - 1][0], n = Math.max(1, +$("#sN").value || 1);
+  let i = ALL.length - 1; while (i > 0 && ALL[i][0] > s) i--;
+  const part = ALL.slice(Math.max(0, i - n + 1), i + 1);
+  $("#sInfo").textContent = `Rentang: ${part[part.length - 1][0]} turun ke ${part[0][0]} (${part.length} hari yang ada beritanya).`;
+}
+$("#btnSet").onclick = () => { $("#sStart").value = cfg.start || ALL[ALL.length - 1][0]; $("#sN").value = cfg.n; $("#sStart").min = ALL[0][0]; $("#sStart").max = ALL[ALL.length - 1][0]; info(); dlg.showModal(); };
+$("#sStart").oninput = $("#sN").oninput = info;
+dlg.addEventListener("close", () => {
+  if (dlg.returnValue !== "ok") return;
+  cfg = { start: $("#sStart").value || null, n: Math.max(1, +$("#sN").value || 1000) };
+  store.set("cfg3", cfg); buildRange(); showDay(0);
+});
+
+$("#autoTr").checked = auto;
+$("#autoTr").onchange = (e) => { auto = e.target.checked; store.set("auto", auto); if (auto) document.querySelectorAll(".card").forEach((c) => ensureTr(+c.dataset.id)); };
+
+(async function init() {
+  await refreshDays();
+  if (!cfg.start) cfg.start = ALL[ALL.length - 1][0];
+  buildRange();
+  const { set } = progress();
+  showDay(frontier(), true);   // selalu mulai dari hari pertama yang belum lengkap (termasuk yang terlewat)
+})();
+</script>
+</body>
+</html>

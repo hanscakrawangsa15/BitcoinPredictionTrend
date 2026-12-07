@@ -1,0 +1,30 @@
+# rahasia
+.env
+**/.env
+# lingkungan dan cache
+.venv/
+**/.venv/
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.coverage
+coverage.xml
+coverage-js/
+.scannerwork/
+.superpowers/
+# keluaran build LaTeX
+*.aux
+*.log
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+# data pribadi dan berkas besar yang tidak dipublikasikan
+data/guest/guests.csv
+feedback_*.csv
+*.mp4
+*.mp3
+*.zip
+.DS_Store

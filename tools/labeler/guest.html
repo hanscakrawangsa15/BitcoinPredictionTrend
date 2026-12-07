@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Penilaian Sentimen Berita Bitcoin</title>
+<style>
+:root{
+  --bg:#f6f5f2; --surface:#fff; --ink:#1d1c1a; --muted:#6b6862; --line:#dcd9d2;
+  --accent:#1d1c1a; --accent-ink:#fff; --neg:#c0392b; --pos:#1f8a5b; --focus:#b8860b;
+  --mid:#eceae4; --on-color:#fff; --zero:#7a766d; --mix-base:#444; --err:#b3261e;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#141311; --surface:#1d1c19; --ink:#ece9e2; --muted:#9a968d; --line:#35332e;
+    --accent:#ece9e2; --accent-ink:#141311; --neg:#e0675a; --pos:#43b88a; --focus:#e6c068; --mid:#2a2824;--zero:#8a867d;--err:#f2a29b}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 80px}
+header.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 0}
+.bar-in{max-width:760px;margin:0 auto;padding:0 16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+h1{font-size:1rem;margin:0;font-weight:650}
+h2{font-size:1.25rem;margin:22px 0 6px}
+h3{margin:2px 0 4px;font-size:1.15rem;line-height:1.35}
+.prog{flex:1 1 200px;min-width:160px;display:none}
+.prog small{color:var(--muted);display:block;font-size:.78rem}
+.meter{height:6px;background:var(--mid);border-radius:3px;overflow:hidden;margin-top:4px}
+.meter i{display:block;height:100%;background:var(--accent);width:0}
+.btn{border:1px solid var(--line);background:var(--surface);padding:8px 14px;border-radius:8px;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.btn[disabled]{opacity:.45;cursor:default}
+a.btn{display:inline-block;text-decoration:none;color:inherit}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:14px}
+.panel p{margin:8px 0}
+.muted{color:var(--muted);font-size:.9rem}
+label.f{display:block;margin-top:14px;font-weight:600}
+label.f small{display:block;font-weight:400;color:var(--muted)}
+input[type=text],select{width:100%;margin-top:4px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.radio{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.radio input{margin-top:5px}
+.err{color:var(--err);margin-top:10px;min-height:1.2em}
+ul.rules{padding-left:1.2em;margin:8px 0}
+ul.rules li{margin:7px 0}
+.scalebox{display:flex;justify-content:space-between;gap:8px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);text-align:center;margin:10px 0}
+.scalebox b{display:block;font-size:1.1rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px}
+.card.done{border-color:color-mix(in srgb,var(--pos) 45%,var(--line))}
+.num{color:var(--muted);font-size:.8rem}
+.meta{color:var(--muted);font-size:.85rem;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.body{margin:12px 0 0;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:10px 12px;font-size:.93rem;max-height:12em;overflow:hidden;white-space:pre-wrap}
+.body.open{max-height:none}
+.note{margin:12px 0 0;padding:10px 12px;border:1px dashed var(--line);border-radius:8px;color:var(--muted);font-size:.9rem}
+.tr-title{margin:0 0 4px;font-size:1rem;color:var(--muted);font-style:italic}
+.btn.sm{padding:4px 10px;font-size:.85rem;margin-top:10px}
+.auto{display:flex;gap:6px;align-items:center;font-size:.88rem;cursor:pointer}
+.more{margin-top:6px;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;padding:0}
+.scale{display:flex;flex-wrap:wrap;gap:4px;margin-top:14px;align-items:center}
+.scale button{width:34px;height:34px;border:1px solid var(--line);border-radius:6px;background:var(--surface);cursor:pointer;font-variant-numeric:tabular-nums;font-size:.82rem;padding:0}
+.scale button:hover{border-color:var(--ink)}
+.scale button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:var(--on-color);font-weight:700}
+.ends{display:flex;justify-content:space-between;color:var(--muted);font-size:.75rem;margin-top:4px;max-width:calc(21*38px)}
+.row{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.row input{width:76px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);text-align:center;font-variant-numeric:tabular-nums}
+.row .state{color:var(--muted);font-size:.85rem}
+.foot{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;align-items:center}
+.foot .hint{color:var(--muted);font-size:.85rem;margin-left:auto}
+.kode{font:700 1.5rem/1.2 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:8px;font-size:.88rem;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+@media (max-width:560px){.scale button{width:calc((100% - 5*4px)/6);height:38px}.ends{display:none}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+  <h1>Penilaian sentimen berita Bitcoin</h1>
+  <div class="prog" id="prog"><small id="progText"></small><div class="meter"><i id="meter"></i></div></div>
+  <label class="auto" id="autoWrap" hidden><input type="checkbox" id="autoTr"> Terjemahkan otomatis</label>
+</div></header>
+
+<main class="wrap">
+
+<!-- 1. Info, persetujuan, profil -->
+<section id="v-intro" hidden>
+  <div class="panel">
+    <h2 style="margin-top:0">Selamat datang dan terima kasih</h2>
+    <p>Anda diundang membantu penelitian tugas akhir tentang sentimen berita Bitcoin. Tugas Anda menilai <b>100 judul berita</b> pada skala -10 sampai +10. Perkiraan waktu <b>45 sampai 60 menit</b>, boleh berhenti dan melanjutkan kapan saja.</p>
+    <p>Penilaian Anda dipakai untuk mengukur seberapa konsisten penilaian manusia, sebagai pembanding bagi pemberi skor otomatis.</p>
+    <h3 style="margin-top:16px">Data yang dikumpulkan dan penggunaannya</h3>
+    <ul class="rules">
+      <li>Yang disimpan: nama (boleh inisial), status, latar belakang, pengalaman kripto, kemampuan bahasa Inggris, dan nilai yang Anda berikan.</li>
+      <li>Data hanya dipakai untuk penelitian tugas akhir ini dan disimpan oleh peneliti. Tidak dibagikan ke pihak lain.</li>
+      <li>Di laporan, Anda ditulis sebagai "Penilai 1/2" tanpa nama, kecuali Anda meminta dicantumkan di ucapan terima kasih.</li>
+      <li>Keikutsertaan sukarela. Anda boleh berhenti kapan saja dan meminta data Anda dihapus dengan menghubungi peneliti yang mengundang Anda.</li>
+      <li>Tidak ada jawaban benar atau salah, dan tidak ada penilaian atas Anda.</li>
+    </ul>
+  </div>
+
+  <form class="panel" id="form" autocomplete="off" novalidate>
+    <h3>Apakah Anda bersedia ikut?</h3>
+    <label class="radio"><input type="radio" name="bersedia" value="ya"><span><b>Ya, saya bersedia</b> dan sudah membaca keterangan di atas.</span></label>
+    <label class="radio"><input type="radio" name="bersedia" value="tidak"><span><b>Tidak bersedia.</b> Tidak apa-apa; tidak ada data pribadi yang disimpan.</span></label>
+
+    <div id="profil" hidden>
+      <h3 style="margin-top:22px">Tentang Anda</h3>
+      <label class="f" for="nama">Nama <small>Boleh nama lengkap atau inisial.</small></label>
+      <input type="text" id="nama" maxlength="80">
+      <label class="f" for="status">Status saat ini</label>
+      <select id="status"><option value="">Pilih…</option><option value="mahasiswa">Mahasiswa</option><option value="bekerja">Sudah bekerja</option><option value="lainnya">Lainnya</option></select>
+      <label class="f" for="latar"><span id="latarLbl">Latar belakang</span><small id="latarHint">Mahasiswa: jenjang dan program studi. Bekerja: bidang dan jabatan.</small></label>
+      <input type="text" id="latar" maxlength="120">
+      <label class="f" for="asal"><span id="asalLbl">Asal institusi</span><small>Kampus atau perusahaan. Boleh dikosongkan.</small></label>
+      <input type="text" id="asal" maxlength="120">
+      <label class="f" for="pengalaman">Pengalaman dengan kripto atau investasi</label>
+      <select id="pengalaman"><option value="">Pilih…</option><option>tidak ada</option><option>pemula (kurang dari 1 tahun)</option><option>menengah (1 sampai 3 tahun)</option><option>berpengalaman (lebih dari 3 tahun)</option></select>
+      <label class="f" for="inggris">Kemampuan membaca bahasa Inggris <small>Judul berita berbahasa Inggris; ada tombol terjemahan.</small></label>
+      <select id="inggris"><option value="">Pilih…</option><option>dasar</option><option>menengah</option><option>lancar</option></select>
+    </div>
+
+    <div class="err" id="err" role="alert"></div>
+    <button class="btn primary" type="submit" id="lanjut">Lanjut</button>
+  </form>
+
+  <div class="panel">
+    <b>Sudah pernah mengisi?</b>
+    <p class="muted" style="margin:4px 0 8px">Masukkan kode peserta Anda untuk melanjutkan.</p>
+    <div class="row" style="margin-top:0"><input type="text" id="kodeIn" maxlength="8" style="width:11em;text-transform:uppercase" aria-label="Kode peserta"><button class="btn" id="resume" type="button">Lanjutkan</button></div>
+    <div class="err" id="err2" role="alert"></div>
+  </div>
+</section>
+
+<!-- tolak -->
+<section id="v-decline" hidden>
+  <div class="panel"><h2 style="margin-top:0">Terima kasih</h2><p>Tidak apa-apa. Tidak ada data pribadi yang disimpan. Anda boleh menutup halaman ini.</p></div>
+</section>
+
+<!-- 2. Panduan -->
+<section id="v-guide" hidden>
+  <div class="panel">
+    <h2 style="margin-top:0">Panduan pengerjaan</h2>
+    <p class="muted">Kode peserta Anda: <span class="kode" id="kodeShow"></span><br>Catat kode ini. Dengan kode itu Anda bisa melanjutkan jika halaman tertutup.</p>
+    <h3 style="margin-top:18px">Yang dinilai</h3>
+    <p>Untuk setiap berita, nilai <b>sentimennya terhadap Bitcoin</b>: apakah isi berita itu kabar baik atau kabar buruk bagi Bitcoin, dari sudut pandang pelaku pasar. Nilai dari judul, dan dari isi artikel bila ditampilkan.</p>
+    <div class="scalebox" aria-label="Skala penilaian">
+      <div><b>-10</b>sangat negatif</div><div><b>0</b>netral</div><div><b>+10</b>sangat positif</div>
+    </div>
+    <p>Angka di antaranya mengikuti penilaian Anda sendiri: makin kuat dan makin besar dampak berita itu, makin jauh dari 0. Sengaja tidak ada tabel atau contoh nilai, karena yang diukur adalah penilaian Anda sendiri.</p>
+    <h3 style="margin-top:18px">Aturan</h3>
+    <ul class="rules">
+      <li>Nilai <b>isi berita</b>, bukan seberapa heboh kata-katanya.</li>
+      <li>Jangan mencari harga Bitcoin pada hari itu, dan jangan menilai berdasarkan apa yang Anda tahu terjadi sesudahnya. Nilailah seolah-olah membaca berita itu saat terbit.</li>
+      <li>Berita tentang aset atau perusahaan lain yang hanya menyebut Bitcoin sambil lalu: nilai dari dampaknya ke Bitcoin, biasanya mendekati 0.</li>
+      <li>Berita tanpa arah jelas (informasi atau statistik saja): beri <b>0</b>.</li>
+      <li>Jika tidak ada isi artikel, nilai dari judul saja. Itu wajar.</li>
+      <li>Beri nilai spontan. Tidak perlu lama memikirkan satu berita.</li>
+      <li>Kerjakan <b>sendiri</b>, tanpa berdiskusi dan tanpa meminta AI atau orang lain menilai. Tombol terjemahan di halaman ini boleh dipakai.</li>
+    </ul>
+    <h3 style="margin-top:18px">Cara mengisi</h3>
+    <ul class="rules">
+      <li>Klik angka pada skala, atau ketik angka lalu tekan Enter. Nilai langsung tersimpan dan Anda pindah ke berita berikutnya.</li>
+      <li>Tombol Sebelumnya dan "Ke yang belum diisi" ada di bawah kartu. Nilai yang sudah diisi boleh diubah.</li>
+      <li>Sudah selesai bila bilah kemajuan di atas penuh (100 dari 100).</li>
+    </ul>
+    <button class="btn primary" id="mulai">Saya mengerti, mulai</button>
+  </div>
+</section>
+
+<!-- 3. Penilaian -->
+<section id="v-label" hidden>
+  <div id="card"></div>
+  <div class="foot">
+    <button class="btn" id="prev">Sebelumnya</button>
+    <button class="btn" id="next">Berikutnya</button>
+    <button class="btn primary" id="nextTodo">Ke yang belum diisi</button>
+    <button class="btn" id="guideBtn">Panduan</button>
+    <span class="hint">Enter di kolom angka = simpan. Klik angka yang sama = hapus.</span>
+  </div>
+</section>
+
+<!-- 4. Selesai -->
+<section id="v-done" hidden>
+  <div class="panel"><h2 style="margin-top:0">Selesai, terima kasih!</h2>
+    <p>Seluruh 100 judul sudah Anda nilai. Penilaian Anda sudah tersimpan. Kode peserta Anda: <span class="kode" id="kodeDone"></span></p>
+    <p class="muted">Anda masih bisa meninjau atau mengubah nilai, atau menutup halaman ini.</p>
+    <button class="btn" id="review">Tinjau penilaian</button></div>
+</section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+let me = null, st = { total: 0, done: 0, first_todo: 0 }, cur = 0, it = null, auto = store.get("guest_auto", false), orig = null, tr = null;
+
+async function api(path, opt) { const r = await fetch(path, opt); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.status); return j; }
+const post = (p, b) => api(p, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) });
+function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), 1800); }
+function view(id) {
+  for (const s of document.querySelectorAll("main > section")) s.hidden = s.id !== id;
+  const lab = id === "v-label";
+  $("#prog").style.display = (lab || id === "v-done") ? "block" : "none"; $("#autoWrap").hidden = !lab;
+  window.scrollTo({ top: 0 });
+}
+function color(v) {
+  if (v === 0) return "var(--zero)";
+  const p = Math.round(40 + 60 * Math.abs(v) / 10);
+  return `color-mix(in srgb, ${v < 0 ? "var(--neg)" : "var(--pos)"} ${p}%, var(--mix-base))`;
+}
+function progress() {
+  $("#progText").textContent = `${st.done} dari ${st.total} judul sudah dinilai`;
+  $("#meter").style.width = (st.total ? 100 * st.done / st.total : 0) + "%";
+}
+async function refresh() { me = await api("/api/me"); st = me; progress(); }
+
+/* ---- form ---- */
+const radios = document.querySelectorAll("input[name=bersedia]");
+radios.forEach((r) => r.addEventListener("change", () => { $("#profil").hidden = r.value !== "ya" || !r.checked; }));
+$("#status").addEventListener("change", (e) => {
+  const m = e.target.value === "mahasiswa", b = e.target.value === "bekerja";
+  $("#latarLbl").textContent = m ? "Jenjang dan program studi" : b ? "Bidang dan jabatan pekerjaan" : "Latar belakang";
+  $("#asalLbl").textContent = m ? "Kampus" : b ? "Perusahaan atau institusi" : "Asal institusi";
+});
+$("#form").addEventListener("submit", async (e) => {
+  e.preventDefault(); $("#err").textContent = "";
+  const b = document.querySelector("input[name=bersedia]:checked")?.value;
+  if (!b) return $("#err").textContent = "Pilih bersedia atau tidak.";
+  const body = { bersedia: b, nama: $("#nama").value, status: $("#status").value, latar_belakang: $("#latar").value, asal: $("#asal").value, pengalaman_kripto: $("#pengalaman").value, bahasa_inggris: $("#inggris").value };
+  try {
+    const r = await post("/api/register", body);
+    if (r.declined) return view("v-decline");
+    $("#kodeShow").textContent = r.kode; $("#kodeDone").textContent = r.kode; view("v-guide");
+  } catch (err) { $("#err").textContent = err.message; }
+});
+$("#resume").onclick = async () => {
+  $("#err2").textContent = "";
+  try { await post("/api/resume", { kode: $("#kodeIn").value }); await boot(); } catch (err) { $("#err2").textContent = err.message; }
+};
+$("#mulai").onclick = async () => { await refresh(); await showItem(st.done >= st.total ? 0 : st.first_todo, true); view("v-label"); $("#in")?.focus(); };
+$("#guideBtn").onclick = () => view("v-guide");
+$("#review").onclick = async () => { await showItem(0); view("v-label"); };
+
+/* ---- penilaian ---- */
+function findTools(x) {
+  const g = "https://www.google.com/search?q=" + encodeURIComponent(x.title);
+  return `<div style="margin-top:8px"><a class="btn" href="${g}" target="_blank" rel="noopener noreferrer">Cari judul di Google</a></div>`;
+}
+function render() {
+  const btns = [];
+  for (let v = -10; v <= 10; v++) btns.push(`<button type="button" data-v="${v}" style="--c:${color(v)}" aria-pressed="${it.label === v}" aria-label="Nilai ${v}">${v > 0 ? "+" + v : v}</button>`);
+  $("#card").innerHTML = `<article class="card${it.label != null ? " done" : ""}" data-id="${it.id}">
+    <div class="num">Judul ${it.i + 1} dari ${it.total}</div>
+    <h3>${esc(it.title)}</h3>
+    <div class="meta"><span>${esc(it.source || "")}</span>${it.url || it.alt ? `<a href="${esc(it.alt || it.url)}" target="_blank" rel="noopener noreferrer">buka tautan</a>` : "<span>tanpa tautan</span>"}</div>
+    <button type="button" class="btn sm" data-tr>Terjemahkan ke Indonesia</button>
+    <div data-slot><div class="note">Mengambil isi artikel…</div></div>
+    <div class="scale" role="group" aria-label="Skala sentimen -10 sampai +10">${btns.join("")}</div>
+    <div class="ends"><span>-10 sangat negatif</span><span>0 netral</span><span>+10 sangat positif</span></div>
+    <div class="row"><label for="in">Ketik angka</label>
+      <input id="in" inputmode="numeric" autocomplete="off" value="${it.label ?? ""}" aria-label="Ketik nilai -10 sampai 10, lalu Enter">
+      <span class="state">${it.label != null ? "Tersimpan" : "Belum dinilai"}</span></div>
+  </article>`;
+  $("#prev").disabled = cur === 0; $("#next").disabled = cur >= st.total - 1; $("#nextTodo").disabled = st.done >= st.total;
+  orig = null; tr = null; loadContent(it); if (auto) ensureTr();
+}
+async function loadContent(x) {
+  let res;
+  if (!x.url && !x.alt) res = { ok: false, reason: "Berita ini tidak punya tautan, jadi isi tidak tersedia. Nilai dari judul saja." };
+  else res = await api("/api/extract?id=" + x.id).catch(() => ({ ok: false, reason: "Gagal mengambil isi artikel." }));
+  if (!it || it.id !== x.id) return;
+  const slot = document.querySelector("[data-slot]"); if (!slot) return;
+  if (res.ok) {
+    slot.innerHTML = `<div class="body">${esc(res.text)}</div><button type="button" class="more" data-more>Tampilkan semua</button>`;
+    orig = res.text; applyTr();
+    const b = slot.querySelector(".body"); if (b.scrollHeight <= b.clientHeight + 4) slot.querySelector("[data-more]").remove();
+  } else {
+    slot.innerHTML = `<div class="note">${esc(res.reason || "Isi tidak bisa diambil.")}${x.url || x.alt ? " Buka tautan untuk membacanya sendiri, atau nilai dari judul." : ""}${findTools(x)}</div>`;
+  }
+}
+function applyTr() {
+  const c = document.querySelector(".card"); if (!c) return;
+  const on = !!tr?.on;
+  c.querySelector(".tr-title")?.remove();
+  if (on && tr.title) c.querySelector("h3").insertAdjacentHTML("afterend", `<div class="tr-title">${esc(tr.title)}</div>`);
+  c.querySelector("[data-tr]").textContent = on ? "Tampilkan asli" : "Terjemahkan ke Indonesia";
+  const body = c.querySelector(".body"); if (body && orig != null) body.textContent = on && tr.text ? tr.text : orig;
+}
+async function ensureTr(toggle) {
+  if (tr?.loaded) { if (toggle) { tr.on = !tr.on; applyTr(); } return; }
+  if (tr?.busy) return;
+  const id = it.id; tr = { busy: true };
+  const btn = document.querySelector("[data-tr]"); if (btn) { btn.textContent = "Menerjemahkan…"; btn.disabled = true; }
+  let r; try { r = await api("/api/translate?id=" + id); } catch { r = { ok: false, reason: "Gagal menerjemahkan." }; }
+  if (!it || it.id !== id) return;
+  const b2 = document.querySelector("[data-tr]"); if (b2) b2.disabled = false;
+  if (!r.ok) { tr = null; toast(r.reason); applyTr(); } else { tr = { loaded: true, on: true, title: r.title, text: r.text }; applyTr(); }
+}
+async function showItem(i, focus) {
+  cur = Math.max(0, Math.min(st.total - 1, i));
+  it = await api("/api/item?i=" + cur); render(); if (focus) $("#in")?.focus(); window.scrollTo({ top: 0 });
+}
+async function save(label) {
+  try { it = await post("/api/label", { id: it.id, label }); } catch (e) { return toast("Gagal menyimpan: " + e.message); }
+  await refresh();
+  toast(label == null ? "Nilai dihapus" : `Tersimpan: ${label > 0 ? "+" : ""}${label}`);
+  if (st.done >= st.total && label != null) return view("v-done");
+  if (label != null && cur < st.total - 1) await showItem(cur + 1, true); else render();
+}
+$("#card").addEventListener("click", (e) => {
+  if (e.target.closest("[data-more]")) { const b = document.querySelector(".body"); const o = b.classList.toggle("open"); e.target.textContent = o ? "Ciutkan" : "Tampilkan semua"; return; }
+  if (e.target.closest("[data-tr]")) return ensureTr(true);
+  const btn = e.target.closest(".scale button");
+  if (btn) { const v = +btn.dataset.v; save(btn.getAttribute("aria-pressed") === "true" ? null : v); }
+});
+$("#card").addEventListener("keydown", (e) => {
+  const inp = e.target.closest("#in"); if (!inp) return;
+  if (e.key === "Enter") {
+    e.preventDefault();
+    const t = inp.value.trim().replace("−", "-");
+    if (t === "") return save(null);
+    if (!/^[+-]?\d{1,2}$/.test(t) || Math.abs(+t) > 10) return toast("Isi bilangan bulat -10 sampai 10");
+    save(+t);
+  } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+    e.preventDefault();
+    const c = inp.value.trim() === "" ? 0 : +inp.value;
+    inp.value = Math.max(-10, Math.min(10, c + (e.key === "ArrowUp" ? 1 : -1)));
+  }
+});
+$("#prev").onclick = () => showItem(cur - 1);
+$("#next").onclick = () => showItem(cur + 1);
+$("#nextTodo").onclick = async () => { await refresh(); showItem(st.first_todo, true); };
+$("#autoTr").checked = auto;
+$("#autoTr").onchange = (e) => { auto = e.target.checked; store.set("guest_auto", auto); if (auto) ensureTr(); };
+
+async function boot() {
+  await refresh();
+  if (!me.registered) return view("v-intro");
+  $("#kodeShow").textContent = me.kode; $("#kodeDone").textContent = me.kode;
+  if (me.done === 0) return view("v-guide");
+  if (me.done >= me.total) return view("v-done");
+  await showItem(me.first_todo, true); view("v-label");
+}
+boot().catch(() => { document.body.innerHTML = '<p style="padding:24px">Tidak bisa menghubungi server. Pastikan tautan undangan lengkap.</p>'; });
+</script>
+</body>
+</html>

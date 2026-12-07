@@ -1,0 +1,10 @@
+numpy
+pandas
+requests
+scikit-learn
+tensorflow
+statsmodels
+scipy
+matplotlib
+tqdm
+anthropic

@@ -1,0 +1,446 @@
+{
+ "mcnemar": [
+  {
+   "a": "A",
+   "b": "C",
+   "p": 0.6465,
+   "verdict": "tidak signifikan",
+   "only_a": 82,
+   "only_b": 89
+  },
+  {
+   "a": "B",
+   "b": "C",
+   "p": 0.8361,
+   "verdict": "tidak signifikan",
+   "only_a": 103,
+   "only_b": 107
+  },
+  {
+   "a": "C",
+   "b": "D",
+   "p": 0.3343,
+   "verdict": "tidak signifikan",
+   "only_a": 164,
+   "only_b": 146
+  },
+  {
+   "a": "C",
+   "b": "E",
+   "p": 1.0,
+   "verdict": "tidak signifikan",
+   "only_a": 180,
+   "only_b": 179
+  },
+  {
+   "a": "D",
+   "b": "E",
+   "p": 0.0857,
+   "verdict": "tidak signifikan",
+   "only_a": 35,
+   "only_b": 52
+  },
+  {
+   "a": "F",
+   "b": "D",
+   "p": 0.3764,
+   "verdict": "tidak signifikan",
+   "only_a": 115,
+   "only_b": 101
+  },
+  {
+   "a": "F",
+   "b": "E",
+   "p": 0.893,
+   "verdict": "tidak signifikan",
+   "only_a": 109,
+   "only_b": 112
+  },
+  {
+   "a": "C",
+   "b": "F",
+   "p": 0.839,
+   "verdict": "tidak signifikan",
+   "only_a": 111,
+   "only_b": 107
+  }
+ ],
+ "wilcoxon": {
+  "n_seed": 10,
+  "p_min": 0.002,
+  "metrics": [
+   {
+    "id": "AUC_test",
+    "label": "AUC uji",
+    "pairs": [
+     {
+      "pair": "C vs F",
+      "a": "C",
+      "b": "F",
+      "n_seed": 10,
+      "diff": 0.0067,
+      "ci_lo": -0.0102,
+      "ci_hi": 0.0241,
+      "p": 0.6953,
+      "p_holm": 1.0,
+      "significant": false
+     },
+     {
+      "pair": "C vs D",
+      "a": "C",
+      "b": "D",
+      "n_seed": 10,
+      "diff": 0.0007,
+      "ci_lo": -0.0127,
+      "ci_hi": 0.0153,
+      "p": 0.8457,
+      "p_holm": 1.0,
+      "significant": false
+     },
+     {
+      "pair": "C vs E",
+      "a": "C",
+      "b": "E",
+      "n_seed": 10,
+      "diff": 0.0116,
+      "ci_lo": -0.0063,
+      "ci_hi": 0.0288,
+      "p": 0.4316,
+      "p_holm": 1.0,
+      "significant": false
+     },
+     {
+      "pair": "D vs F",
+      "a": "D",
+      "b": "F",
+      "n_seed": 10,
+      "diff": 0.006,
+      "ci_lo": -0.0084,
+      "ci_hi": 0.0202,
+      "p": 0.6953,
+      "p_holm": 1.0,
+      "significant": false
+     },
+     {
+      "pair": "E vs F",
+      "a": "E",
+      "b": "F",
+      "n_seed": 10,
+      "diff": -0.0049,
+      "ci_lo": -0.0187,
+      "ci_hi": 0.0088,
+      "p": 0.5566,
+      "p_holm": 1.0,
+      "significant": false
+     },
+     {
+      "pair": "B vs C",
+      "a": "B",
+      "b": "C",
+      "n_seed": 10,
+      "diff": -0.0336,
+      "ci_lo": -0.0505,
+      "ci_hi": -0.0165,
+      "p": 0.0195,
+      "p_holm": 0.2734,
+      "significant": false
+     },
+     {
+      "pair": "B vs F",
+      "a": "B",
+      "b": "F",
+      "n_seed": 10,
+      "diff": -0.0269,
+      "ci_lo": -0.0507,
+      "ci_hi": -0.0076,
+      "p": 0.0137,
+      "p_holm": 0.2051,
+      "significant": false
+     },
+     {
+      "pair": "C vs C2",
+      "a": "C",
+      "b": "C2",
+      "n_seed": 10,
+      "diff": 0.0077,
+      "ci_lo": -0.0056,
+      "ci_hi": 0.0208,
+      "p": 0.3223,
+      "p_holm": 1.0,
+      "significant": false
+     },
+     {
+      "pair": "D vs D2",
+      "a": "D",
+      "b": "D2",
+      "n_seed": 10,
+      "diff": 0.0174,
+      "ci_lo": 0.0039,
+      "ci_hi": 0.0312,
+      "p": 0.0645,
+      "p_holm": 0.8379,
+      "significant": false
+     },
+     {
+      "pair": "E vs E2",
+      "a": "E",
+      "b": "E2",
+      "n_seed": 10,
+      "diff": -0.0019,
+      "ci_lo": -0.0168,
+      "ci_hi": 0.0112,
+      "p": 0.8457,
+      "p_holm": 1.0,
+      "significant": false
+     },
+     {
+      "pair": "F vs F2",
+      "a": "F",
+      "b": "F2",
+      "n_seed": 10,
+      "diff": 0.0117,
+      "ci_lo": -0.0035,
+      "ci_hi": 0.0261,
+      "p": 0.2324,
+      "p_holm": 1.0,
+      "significant": false
+     },
+     {
+      "pair": "C2 vs F2",
+      "a": "C2",
+      "b": "F2",
+      "n_seed": 10,
+      "diff": 0.0107,
+      "ci_lo": -0.0059,
+      "ci_hi": 0.027,
+      "p": 0.2324,
+      "p_holm": 1.0,
+      "significant": false
+     },
+     {
+      "pair": "D2 vs F2",
+      "a": "D2",
+      "b": "F2",
+      "n_seed": 10,
+      "diff": 0.0003,
+      "ci_lo": -0.0133,
+      "ci_hi": 0.0142,
+      "p": 1.0,
+      "p_holm": 1.0,
+      "significant": false
+     },
+     {
+      "pair": "E2 vs F2",
+      "a": "E2",
+      "b": "F2",
+      "n_seed": 10,
+      "diff": 0.0086,
+      "ci_lo": -0.0033,
+      "ci_hi": 0.0204,
+      "p": 0.2324,
+      "p_holm": 1.0,
+      "significant": false
+     },
+     {
+      "pair": "B vs Bx",
+      "a": "B",
+      "b": "Bx",
+      "n_seed": 10,
+      "diff": 0.0069,
+      "ci_lo": -0.0063,
+      "ci_hi": 0.0208,
+      "p": 0.375,
+      "p_holm": 1.0,
+      "significant": false
+     }
+    ]
+   },
+   {
+    "id": "F1w_P2",
+    "label": "F1-weighted (ambang seimbang P2)",
+    "pairs": [
+     {
+      "pair": "C vs F",
+      "a": "C",
+      "b": "F",
+      "n_seed": 10,
+      "diff": -0.0082,
+      "ci_lo": -0.0392,
+      "ci_hi": 0.0194,
+      "p": 0.7695,
+      "p_holm": 1.0,
+      "significant": false
+     },
+     {
+      "pair": "C vs D",
+      "a": "C",
+      "b": "D",
+      "n_seed": 10,
+      "diff": 0.0017,
+      "ci_lo": -0.029,
+      "ci_hi": 0.0347,
+      "p": 1.0,
+      "p_holm": 1.0,
+      "significant": false
+     },
+     {
+      "pair": "C vs E",
+      "a": "C",
+      "b": "E",
+      "n_seed": 10,
+      "diff": 0.0007,
+      "ci_lo": -0.0211,
+      "ci_hi": 0.0206,
+      "p": 0.9219,
+      "p_holm": 1.0,
+      "significant": false
+     },
+     {
+      "pair": "D vs F",
+      "a": "D",
+      "b": "F",
+      "n_seed": 10,
+      "diff": -0.0098,
+      "ci_lo": -0.0359,
+      "ci_hi": 0.0172,
+      "p": 0.4922,
+      "p_holm": 1.0,
+      "significant": false
+     },
+     {
+      "pair": "E vs F",
+      "a": "E",
+      "b": "F",
+      "n_seed": 10,
+      "diff": -0.0089,
+      "ci_lo": -0.0354,
+      "ci_hi": 0.0164,
+      "p": 0.625,
+      "p_holm": 1.0,
+      "significant": false
+     },
+     {
+      "pair": "B vs C",
+      "a": "B",
+      "b": "C",
+      "n_seed": 10,
+      "diff": -0.0314,
+      "ci_lo": -0.0533,
+      "ci_hi": -0.0102,
+      "p": 0.0371,
+      "p_holm": 0.5566,
+      "significant": false
+     },
+     {
+      "pair": "B vs F",
+      "a": "B",
+      "b": "F",
+      "n_seed": 10,
+      "diff": -0.0396,
+      "ci_lo": -0.0719,
+      "ci_hi": -0.0101,
+      "p": 0.0488,
+      "p_holm": 0.6836,
+      "significant": false
+     },
+     {
+      "pair": "C vs C2",
+      "a": "C",
+      "b": "C2",
+      "n_seed": 10,
+      "diff": 0.013,
+      "ci_lo": -0.0032,
+      "ci_hi": 0.0302,
+      "p": 0.1934,
+      "p_holm": 1.0,
+      "significant": false
+     },
+     {
+      "pair": "D vs D2",
+      "a": "D",
+      "b": "D2",
+      "n_seed": 10,
+      "diff": 0.0156,
+      "ci_lo": -0.0081,
+      "ci_hi": 0.0362,
+      "p": 0.1934,
+      "p_holm": 1.0,
+      "significant": false
+     },
+     {
+      "pair": "E vs E2",
+      "a": "E",
+      "b": "E2",
+      "n_seed": 10,
+      "diff": -0.0037,
+      "ci_lo": -0.0338,
+      "ci_hi": 0.0256,
+      "p": 0.6953,
+      "p_holm": 1.0,
+      "significant": false
+     },
+     {
+      "pair": "F vs F2",
+      "a": "F",
+      "b": "F2",
+      "n_seed": 10,
+      "diff": 0.0181,
+      "ci_lo": -0.0015,
+      "ci_hi": 0.0369,
+      "p": 0.1309,
+      "p_holm": 1.0,
+      "significant": false
+     },
+     {
+      "pair": "C2 vs F2",
+      "a": "C2",
+      "b": "F2",
+      "n_seed": 10,
+      "diff": -0.003,
+      "ci_lo": -0.0266,
+      "ci_hi": 0.0203,
+      "p": 0.9219,
+      "p_holm": 1.0,
+      "significant": false
+     },
+     {
+      "pair": "D2 vs F2",
+      "a": "D2",
+      "b": "F2",
+      "n_seed": 10,
+      "diff": -0.0073,
+      "ci_lo": -0.0281,
+      "ci_hi": 0.0146,
+      "p": 0.375,
+      "p_holm": 1.0,
+      "significant": false
+     },
+     {
+      "pair": "E2 vs F2",
+      "a": "E2",
+      "b": "F2",
+      "n_seed": 10,
+      "diff": 0.0129,
+      "ci_lo": -0.018,
+      "ci_hi": 0.0423,
+      "p": 0.3223,
+      "p_holm": 1.0,
+      "significant": false
+     },
+     {
+      "pair": "B vs Bx",
+      "a": "B",
+      "b": "Bx",
+      "n_seed": 10,
+      "diff": 0.0031,
+      "ci_lo": -0.0089,
+      "ci_hi": 0.0145,
+      "p": 0.625,
+      "p_holm": 1.0,
+      "significant": false
+     }
+    ]
+   }
+  ]
+ }
+}

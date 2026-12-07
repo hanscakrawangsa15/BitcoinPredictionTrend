@@ -1,0 +1,80 @@
+[
+ {
+  "Fitur": "Vol_30",
+  "Baseline F1": 0.499436,
+  "Penurunan F1 (Importance)": 0.016003,
+  "Std": 0.004671
+ },
+ {
+  "Fitur": "MACD",
+  "Baseline F1": 0.499436,
+  "Penurunan F1 (Importance)": 0.013566,
+  "Std": 0.00989
+ },
+ {
+  "Fitur": "MA7",
+  "Baseline F1": 0.499436,
+  "Penurunan F1 (Importance)": 0.013536,
+  "Std": 0.002412
+ },
+ {
+  "Fitur": "MACD_Histogram",
+  "Baseline F1": 0.499436,
+  "Penurunan F1 (Importance)": 0.010849,
+  "Std": 0.013404
+ },
+ {
+  "Fitur": "news_sentiment",
+  "Baseline F1": 0.499436,
+  "Penurunan F1 (Importance)": 0.008195,
+  "Std": 0.023125
+ },
+ {
+  "Fitur": "MA90",
+  "Baseline F1": 0.499436,
+  "Penurunan F1 (Importance)": 0.003206,
+  "Std": 0.007926
+ },
+ {
+  "Fitur": "daily_return",
+  "Baseline F1": 0.499436,
+  "Penurunan F1 (Importance)": 0.000722,
+  "Std": 0.003472
+ },
+ {
+  "Fitur": "BB_width",
+  "Baseline F1": 0.499436,
+  "Penurunan F1 (Importance)": -0.000137,
+  "Std": 0.005779
+ },
+ {
+  "Fitur": "Vol_7",
+  "Baseline F1": 0.499436,
+  "Penurunan F1 (Importance)": -0.001213,
+  "Std": 0.010675
+ },
+ {
+  "Fitur": "RSI14",
+  "Baseline F1": 0.499436,
+  "Penurunan F1 (Importance)": -0.001319,
+  "Std": 0.006816
+ },
+ {
+  "Fitur": "MA30",
+  "Baseline F1": 0.499436,
+  "Penurunan F1 (Importance)": -0.004716,
+  "Std": 0.014083
+ },
+ {
+  "Fitur": "fear_greed_index_scaled",
+  "Baseline F1": 0.499436,
+  "Penurunan F1 (Importance)": -0.00762,
+  "Std": 0.00369
+ },
+ {
+  "Fitur": "MACD_Signal",
+  "Baseline F1": 0.499436,
+  "Penurunan F1 (Importance)": -0.011687,
+  "Std": 0.011389
+ }
+]

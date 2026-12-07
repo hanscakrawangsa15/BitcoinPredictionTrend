@@ -1,0 +1,4 @@
+Contoh,Prediksi,"Akurasi Faktual (auto, 1-5)","Relevansi Fitur (auto, 1-5)",Kejelasan Bahasa (1-5)
+Prediksi NAIK,NAIK,5,2,
+Prediksi TURUN,TURUN,5,0,
+Hari Terakhir,TURUN,5,0,

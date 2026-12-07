@@ -1,0 +1,8 @@
+Label ulang buta: 100 judul (dari sampel 100).
+Jeda median antara label lama dan label ulang: 5,5 hari.
+Spearman 0,74 | weighted kappa (-10..10) 0,78 | kappa 3 kelas 0,77
+Sama persis 30% | selisih paling banyak 1 poin 71% | kelas (neg/netral/pos) sama 89%
+Rata-rata |selisih| 1,35 | bias (buta minus lama) -0,79
+
+Ini batas atas kesepakatan yang realistis bagi pemberi skor otomatis: mesin tidak bisa diharapkan lebih konsisten dengan Anda daripada Anda sendiri.
+n kecil -> selang kepercayaan lebar; satu penilai, satu jeda.

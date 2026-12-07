@@ -1,0 +1,11 @@
+Penilai RZUDGUSY (mahasiswa, menengah, kripto: menengah (1 sampai 3 tahun)) vs label asli Anda: n=100 | Spearman 0,62 | weighted kappa 0,58 | kappa 3 kelas 0,47 | sama persis 17% | selisih <=1 39% | kelas sama 71% | bias tamu-Anda 0,84
+Penilai RZUDGUSY (mahasiswa, menengah, kripto: menengah (1 sampai 3 tahun)) vs label buta Anda: n=100 | Spearman 0,64 | weighted kappa 0,62 | kappa 3 kelas 0,52 | sama persis 23% | selisih <=1 39% | kelas sama 73% | bias tamu-Anda 0,05
+Penilai 2QF7WWNM (mahasiswa, menengah, kripto: menengah (1 sampai 3 tahun)) vs label asli Anda: n=100 | Spearman 0,04 | weighted kappa 0,08 | kappa 3 kelas 0,05 | sama persis 4% | selisih <=1 28% | kelas sama 55% | bias tamu-Anda -0,54
+Penilai 2QF7WWNM (mahasiswa, menengah, kripto: menengah (1 sampai 3 tahun)) vs label buta Anda: n=100 | Spearman 0,03 | weighted kappa 0,02 | kappa 3 kelas 0,05 | sama persis 9% | selisih <=1 29% | kelas sama 52% | bias tamu-Anda -1,33
+
+Krippendorff alpha (selang 95% bootstrap per judul):
+  Anda (asli) + tamu (3 penilai, 100 judul): alpha skala -10..+10 0,24 [0,13; 0,34] | alpha 3 kelas 0,20 [0,10; 0,30]
+  Anda (asli) + Anda (buta) (2 penilai, 100 judul): alpha skala -10..+10 0,78 [0,64; 0,87] | alpha 3 kelas 0,77 [0,62; 0,88]
+  semua penilai (Anda asli, Anda buta, tamu) (4 penilai, 100 judul): alpha skala -10..+10 0,36 [0,27; 0,45] | alpha 3 kelas 0,32 [0,23; 0,40]
+
+n kecil -> selang kepercayaan lebar; tamu bukan pakar keuangan. Bias = rata-rata (nilai tamu minus nilai Anda).

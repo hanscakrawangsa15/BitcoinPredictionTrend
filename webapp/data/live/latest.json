@@ -1,0 +1,296 @@
+{
+ "as_of": "2026-10-22",
+ "generated_at": "2026-10-23T00:46:43+00:00",
+ "close": 81257.02,
+ "change_pct": -3.47,
+ "inputs": {
+  "news_sentiment": -2.0,
+  "news_sentiment_raw": -2.0,
+  "headline_count": 40,
+  "fear_greed_index": 68.0
+ },
+ "horizons": {
+  "1": {
+   "prob": 0.5479509830474854,
+   "threshold": 0.4768124222755432,
+   "direction": "NAIK",
+   "target_date": "2026-10-23"
+  },
+  "3": {
+   "prob": 0.490891953309377,
+   "threshold": 0.5177493095397949,
+   "direction": "TURUN",
+   "target_date": "2026-10-25"
+  },
+  "5": {
+   "prob": 0.44977815945943195,
+   "threshold": 0.47828808426856995,
+   "direction": "TURUN",
+   "target_date": "2026-10-27"
+  },
+  "7": {
+   "prob": 0.4619239966074626,
+   "threshold": 0.47223278880119324,
+   "direction": "TURUN",
+   "target_date": "2026-10-29"
+  },
+  "15": {
+   "prob": 0.43433035413424176,
+   "threshold": 0.45957493782043457,
+   "direction": "TURUN",
+   "target_date": "2026-11-06"
+  },
+  "20": {
+   "prob": 0.4345446129639943,
+   "threshold": 0.4715519845485687,
+   "direction": "TURUN",
+   "target_date": "2026-11-11"
+  },
+  "25": {
+   "prob": 0.4331665833791097,
+   "threshold": 0.4579542577266693,
+   "direction": "TURUN",
+   "target_date": "2026-11-16"
+  },
+  "30": {
+   "prob": 0.4417436321576436,
+   "threshold": 0.4812179505825043,
+   "direction": "TURUN",
+   "target_date": "2026-11-21"
+  },
+  "35": {
+   "prob": 0.4225475788116455,
+   "threshold": 0.42857804894447327,
+   "direction": "TURUN",
+   "target_date": "2026-11-26"
+  }
+ },
+ "explain": {
+  "headlines": [
+   {
+    "title": "Meta-Led Tech Selloff Drags Bitcoin (BTC) Below $82,000",
+    "url": "https://en.coinotag.com/bitcoin-btc-below-82000-meta-tech-selloff"
+   },
+   {
+    "title": "Wintermute moves $93 million in BTC as analyst eyes $90,000 target",
+    "url": "https://en.coin-turk.com/wintermute-moves-93-million-in-btc-as-analyst-eyes-90000-target/?utm_source=rss&utm_medium=rss&utm_campaign=wintermute-moves-93-million-in-btc-as-analyst-eyes-90000-target"
+   },
+   {
+    "title": "Leonidas Presses OpenSea for Native Bitcoin (BTC) Ordinals and Runes Trading",
+    "url": "https://en.coinotag.com/leonidas-opensea-bitcoin-btc-ordinals-runes-trading-support"
+   },
+   {
+    "title": "Claude AI Rebuilds Satoshi's 2009 Bitcoin (BTC) Executable Byte for Byte",
+    "url": "https://en.coinotag.com/claude-ai-rebuilds-satoshi-2009-bitcoin-btc-executable-hash-match"
+   },
+   {
+    "title": "Tezos, Algorand, QRL are quantum ready, but where does Bitcoin stand with BIP-360?",
+    "url": "https://ambcrypto.com/tezos-algorand-qrl-are-quantum-ready-but-where-does-bitcoin-stand-with-bip-360/"
+   }
+  ],
+  "sentiment": {
+   "has_news": true,
+   "scores": {
+    "pemahaman": -3,
+    "detail": -1,
+    "bullbear": -2,
+    "mean": -2.0
+   },
+   "used": -2.0
+  },
+  "contributions": [
+   {
+    "feature": "news_sentiment",
+    "label": "Sentimen berita",
+    "delta_pp": 10.537
+   },
+   {
+    "feature": "Vol_7",
+    "label": "Volatilitas 7 hari",
+    "delta_pp": 4.693
+   },
+   {
+    "feature": "Vol_30",
+    "label": "Volatilitas 30 hari",
+    "delta_pp": -2.836
+   },
+   {
+    "feature": "BB_width",
+    "label": "Lebar Bollinger",
+    "delta_pp": -2.746
+   },
+   {
+    "feature": "MA90",
+    "label": "Rata-rata harga 90 hari",
+    "delta_pp": 1.959
+   },
+   {
+    "feature": "MACD_Signal",
+    "label": "Sinyal MACD",
+    "delta_pp": 1.924
+   },
+   {
+    "feature": "MACD_Histogram",
+    "label": "Histogram MACD",
+    "delta_pp": 1.304
+   },
+   {
+    "feature": "MA30",
+    "label": "Rata-rata harga 30 hari",
+    "delta_pp": 1.122
+   },
+   {
+    "feature": "MA7",
+    "label": "Rata-rata harga 7 hari",
+    "delta_pp": -0.843
+   },
+   {
+    "feature": "MACD",
+    "label": "MACD",
+    "delta_pp": -0.766
+   },
+   {
+    "feature": "daily_return",
+    "label": "Return harian",
+    "delta_pp": 0.317
+   },
+   {
+    "feature": "fear_greed_index_scaled",
+    "label": "Fear & Greed Index",
+    "delta_pp": 0.181
+   },
+   {
+    "feature": "RSI14",
+    "label": "RSI 14 hari",
+    "delta_pp": 0.159
+   }
+  ],
+  "features": [
+   {
+    "feature": "daily_return",
+    "label": "Return harian",
+    "value": -0.03467804720002321,
+    "value_text": "-3,47%",
+    "percentile": 12,
+    "category": "rendah",
+    "outside_train_range": false
+   },
+   {
+    "feature": "MA7",
+    "label": "Rata-rata harga 7 hari",
+    "value": 82141.80191441847,
+    "value_text": "US$82.142",
+    "percentile": 100,
+    "category": "tinggi",
+    "outside_train_range": true
+   },
+   {
+    "feature": "MA30",
+    "label": "Rata-rata harga 30 hari",
+    "value": 83402.33813452076,
+    "value_text": "US$83.402",
+    "percentile": 100,
+    "category": "tinggi",
+    "outside_train_range": true
+   },
+   {
+    "feature": "MA90",
+    "label": "Rata-rata harga 90 hari",
+    "value": 76068.74228063958,
+    "value_text": "US$76.069",
+    "percentile": 100,
+    "category": "tinggi",
+    "outside_train_range": true
+   },
+   {
+    "feature": "Vol_7",
+    "label": "Volatilitas 7 hari",
+    "value": 0.01682079959339195,
+    "value_text": "1,68%",
+    "percentile": 20,
+    "category": "rendah",
+    "outside_train_range": false
+   },
+   {
+    "feature": "Vol_30",
+    "label": "Volatilitas 30 hari",
+    "value": 0.013550200758702636,
+    "value_text": "1,36%",
+    "percentile": 2,
+    "category": "rendah",
+    "outside_train_range": false
+   },
+   {
+    "feature": "RSI14",
+    "label": "RSI 14 hari",
+    "value": 45.86387533998775,
+    "value_text": "45,9",
+    "percentile": 38,
+    "category": "sedang",
+    "outside_train_range": false
+   },
+   {
+    "feature": "MACD",
+    "label": "MACD",
+    "value": 45.20923393401608,
+    "value_text": "US$+45,2",
+    "percentile": 56,
+    "category": "sedang",
+    "outside_train_range": false
+   },
+   {
+    "feature": "MACD_Signal",
+    "label": "Sinyal MACD",
+    "value": 240.39590067393638,
+    "value_text": "US$+240,4",
+    "percentile": 68,
+    "category": "tinggi",
+    "outside_train_range": false
+   },
+   {
+    "feature": "MACD_Histogram",
+    "label": "Histogram MACD",
+    "value": -195.1866667399203,
+    "value_text": "US$-195,2",
+    "percentile": 14,
+    "category": "rendah",
+    "outside_train_range": false
+   },
+   {
+    "feature": "BB_width",
+    "label": "Lebar Bollinger",
+    "value": 0.07698910016803048,
+    "value_text": "7,7%",
+    "percentile": 8,
+    "category": "rendah",
+    "outside_train_range": false
+   },
+   {
+    "feature": "news_sentiment",
+    "label": "Sentimen berita",
+    "value": -2.0,
+    "value_text": "-2,00",
+    "percentile": 16,
+    "category": "rendah",
+    "outside_train_range": false
+   },
+   {
+    "feature": "fear_greed_index_scaled",
+    "label": "Fear & Greed Index",
+    "value": 0.68,
+    "value_text": "68 dari 100",
+    "percentile": 84,
+    "category": "tinggi",
+    "outside_train_range": false
+   }
+  ],
+  "level": "tinggi",
+  "narrative": {
+   "text": "Model penelitian memprediksi harga Bitcoin akan NAIK pada 23 Oktober 2026, berdasarkan data 22 Oktober 2026, dengan probabilitas 0,5480 dan tingkat keyakinan tinggi. Fitur teratas yang paling memengaruhi skor model adalah sentimen berita dengan pengaruh +10,5 poin persentase dan volatilitas 7 hari dengan pengaruh +4,7 poin persentase. Namun, hasil ini tidak pasti dan bisa keliru. Model belum terbukti lebih baik dari tebakan acak. Ini bukan saran investasi.",
+   "source": "llm",
+   "attempts": 1,
+   "temperature": null
+  },
+  "news_source": "cryptocompare"
+ }
+}
