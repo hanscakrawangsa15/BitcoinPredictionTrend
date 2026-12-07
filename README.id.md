@@ -43,6 +43,36 @@ Tangkapan layar situs (tema gelap emas, grafik harga dan latar tiga dimensi deng
 
 Satu seed dapat menampilkan peningkatan +9,54 poin F1 untuk sentimen, yang hilang pada 10 seed. Itu inti sumbangan penelitian ini: evaluasi multi-seed, ambang keputusan beku, kontrol label diacak, block bootstrap, walk-forward, dan uji permutasi.
 
+## Model apa yang dijalankan situs?
+
+Situs memakai **Model F**, sistem terpadu penuh: 13 fitur yang menggabungkan indikator teknikal, sentimen berita LLM, dan Fear and Greed Index, lalu diberikan ke LSTM (2 lapis × 64 unit, jendela 20 hari). Model ini dipakai karena itulah sistem yang hendak dibangun dalam Tugas Akhir, **bukan karena terbukti sebagai model terbaik.** Ablation study (Model A sampai F) tidak menemukan model yang andal lebih baik daripada yang lain:
+
+| Perbandingan (data uji, 433 hari) | Hasil |
+|---|---|
+| Model F lawan Model C (teknikal saja), seed acuan | +9,54 poin F1, tampak seperti peningkatan |
+| Perbandingan yang sama pada rata-rata 10 seed | −1,0 poin F1, peningkatan itu hilang |
+| AUC, F lawan C | 0,495 lawan 0,488; interval selisih [−0,014; +0,110] |
+| Uji McNemar, F lawan C | p = 0,839 |
+| Uji Wilcoxon-Holm berpasangan (15 pasang) | tidak ada yang signifikan |
+
+Ambang keputusan (0,4768) dibekukan dari data validasi dan sama untuk semua model, sehingga label "NAIK" / "TURUN" dinilai terhadap ambang itu, bukan terhadap 50%.
+
+## Hasil backtesting
+
+Strategi long-only pada periode uji 433 hari (data uji berjalan 2 Februari 2025 sampai 29 April 2026, dikurangi jendela masukan 20 hari), yang merupakan pasar turun. Biaya transaksi adalah asumsi 0,15% per sisi.
+
+| Strategi | Return tanpa biaya | Return setelah biaya |
+|---|---|---|
+| **Model F** (seed acuan) | −1,47% | −4,65% |
+| Buy and Hold | −20,56% | −20,68% |
+| Model F, probabilitas rata-rata 10 seed | n/a | −17,87% (median per seed −16,49%) |
+
+Baca dengan hati-hati:
+
+- Model F rugi lebih kecil daripada Buy and Hold hanya karena sebagian waktu berada di luar posisi saat pasar turun. Selisihnya **tidak berbeda nyata dari sinyal acak berpola sama** (p = 0,36).
+- Hasil ini bertumpu pada satu seed, satu periode, dan sekitar 11 putaran beli-jual, sehingga bukan bukti kemampuan prediksi.
+- Rata-rata 10 seed menghilangkan sebagian besar keunggulan itu (−17,87% setelah biaya), sejalan dengan hasil ablation di atas.
+
 ## Cara kerja
 
 ```

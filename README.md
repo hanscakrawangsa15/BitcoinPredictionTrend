@@ -43,6 +43,36 @@ The web app, with a dark-and-gold theme, price charts, and a three-dimensional b
 
 A single seed can show a +9.54 point F1 gain for sentiment, which disappears across 10 seeds. That is the core contribution of this work: multi-seed evaluation, a frozen decision threshold, a shuffled-label control, block bootstrap, walk-forward validation, and permutation tests.
 
+## Which model does the site run?
+
+The web app serves **Model F**, the full integrated system: 13 features combining technical indicators, LLM news sentiment, and the Fear and Greed Index, fed to the LSTM (2 layers × 64 units, 20-day window). It is used because it is the system the thesis set out to build, **not because it was shown to be the best model.** The ablation study (Models A to F) found no model reliably better than another:
+
+| Comparison (test set, 433 days) | Result |
+|---|---|
+| Model F vs Model C (technical only), reference seed | +9.54 F1 points, which looks like a gain |
+| The same comparison averaged over 10 seeds | −1.0 F1 points, so the gain disappears |
+| AUC, F vs C | 0.495 vs 0.488; difference interval [−0.014; +0.110] |
+| McNemar test, F vs C | p = 0.839 |
+| Pairwise Wilcoxon-Holm tests (15 pairs) | none significant |
+
+The decision threshold (0.4768) is frozen from the validation set and is the same for every model, so the "UP" / "DOWN" label is judged against that threshold, not against 50%.
+
+## Backtest results
+
+Long-only strategy over the 433-day test period (the test set runs 2 February 2025 to 29 April 2026, minus the 20-day input window), which was a falling market. Transaction cost is an assumed 0.15% per side.
+
+| Strategy | Return, no cost | Return, after cost |
+|---|---|---|
+| **Model F** (reference seed) | −1.47% | −4.65% |
+| Buy and Hold | −20.56% | −20.68% |
+| Model F, probability averaged over 10 seeds | n/a | −17.87% (median per seed −16.49%) |
+
+Read this carefully:
+
+- Model F lost less than Buy and Hold only because it spent part of a falling market out of the position. The gap is **not significantly different from random signals with the same pattern** (p = 0.36).
+- It rests on a single seed, a single period, and about 11 round trips, so it is not evidence of predictive skill.
+- Averaging the 10 seeds removes most of the advantage (−17.87% after costs), which matches the ablation result above.
+
 ## How it works
 
 ```
