@@ -1,99 +1,117 @@
 # Bitcoin Trend
 
-**Prediksi arah harian harga Bitcoin dengan LSTM, sentimen berita berbasis LLM, dan Fear and Greed Index, lengkap dengan evaluasi yang tidak menyenangkan hati.**
+🇬🇧 English · [🇮🇩 Bahasa Indonesia](README.id.md)
 
-Repositori ini adalah kode, data, dan situs web dari Tugas Akhir *Sistem Prediksi Tren Harga Bitcoin Berbasis LSTM dengan Integrasi Sentimen Berita Berbasis LLM dan Fear and Greed Index* (Departemen Sistem Informasi, ITS). Pertanyaannya sederhana: apakah sentimen berita membantu LSTM menebak apakah Bitcoin naik atau turun besok? Jawaban penelitian ini jujur dan ketat: **pada data ini, tidak terbukti.** Nilai proyek ini ada pada protokol evaluasinya, bukan pada klaim akurasi.
+**Predicting Bitcoin's daily direction with an LSTM, LLM-derived news sentiment, and the Fear and Greed Index, with an evaluation that does not flatter the result.**
 
-> **Bukan saran investasi.** Keluaran sistem tidak lebih baik daripada tebakan acak dan tidak boleh dipakai sebagai sinyal transaksi.
+This repository holds the code, data, and web app of the undergraduate thesis *A Bitcoin Price Trend Prediction System Based on LSTM with LLM-Based News Sentiment and the Fear and Greed Index* (Department of Information Systems, Institut Teknologi Sepuluh Nopember, ITS). The question is simple: does news sentiment help an LSTM guess whether Bitcoin will go up or down tomorrow? The answer is honest and strict: **on this data, no, not demonstrably.** The value of the project lies in its evaluation protocol, not in an accuracy claim.
 
-## Temuan utama
+> **Not investment advice.** The system's output is no better than random guessing and must not be used as a trading signal.
 
-| Pertanyaan | Hasil |
+## Screenshots
+
+The web app, with a dark-and-gold theme, price charts, and a three-dimensional background built with three.js. The interface is in Indonesian. The data shown is the sample data included in this repository, with the latest close on 22 October 2026.
+
+<p align="center">
+  <img src="docs/images/beranda-splash.png" alt="Bitcoin Trend splash screen" width="100%">
+</p>
+
+| | |
 |---|---|
-| Apakah skor sentimen LLM konsisten? | Ya. Kappa berbobot antar-prompt 0,842 sampai 0,897 pada 1.826 hari berberita |
-| Apakah sesuai dengan penilaian manusia? | Sedang. Kappa berbobot 0,487 pada 654 hari berlabel manual; FinBERT 0,325, CryptoBERT 0,031 |
-| Apakah sentimen meningkatkan prediksi? | Tidak terdeteksi. Pada rata-rata 10 seed, Model F (semua fitur) lawan Model C (teknikal) selisih −1,0 poin F1; 15 uji Wilcoxon-Holm tidak ada yang signifikan |
-| Seberapa baik model? | Di sekitar AUC acak (0,488 sampai 0,521); walk-forward 0,506 |
-| Backtesting 433 hari uji | Model F −1,47% (−4,65% setelah biaya) lawan Buy and Hold −20,56%; tidak berbeda dari sinyal acak (p = 0,36) |
-| Apakah penjelasan dipahami pengguna? | Belum terbukti. SUS 62,9 (n = 30), pemahaman objektif 1,9 dari 6 |
+| ![Home](docs/images/beranda.png) | ![Price direction forecast](docs/images/prediksi.png) |
+| **Home:** closing price, news sentiment, Fear & Greed | **Direction forecast** across nine horizons (1 to 35 days) |
+| ![Price chart](docs/images/grafik.png) | ![Retrospective](docs/images/retrospektif.png) |
+| **Price chart** with MA, Bollinger bands, RSI, and MACD | **Retrospective:** a day-by-day replay on the test set |
+| ![Research results](docs/images/riset.png) | ![Methodology](docs/images/metodologi.png) |
+| **Research results:** Model A to F ablation, multi-seed, significance, backtest | **Methodology:** how the data, models, and evaluation are built |
 
-Satu seed dapat menampilkan peningkatan +9,54 poin F1 untuk sentimen, yang hilang pada 10 seed. Itu inti sumbangan penelitian ini: evaluasi multi-seed, ambang keputusan beku, kontrol label diacak, block bootstrap, walk-forward, dan uji permutasi.
+<p align="center">
+  <img src="docs/images/beranda-ponsel.png" alt="Mobile view" width="280"><br>
+  <sub>Mobile view</sub>
+</p>
 
-## Cara kerja
+## Key findings
+
+| Question | Result |
+|---|---|
+| Are the LLM sentiment scores consistent? | Yes. Inter-prompt weighted kappa 0.842 to 0.897 on 1,826 days with news |
+| Do they agree with human judgment? | Moderately. Weighted kappa 0.487 on 654 manually labeled days; FinBERT 0.325, CryptoBERT 0.031 |
+| Does sentiment improve prediction? | Not detected. Averaged over 10 seeds, Model F (all features) vs Model C (technical only) differs by −1.0 F1 points; none of 15 Wilcoxon-Holm tests is significant |
+| How good are the models? | Around chance-level AUC (0.488 to 0.521); walk-forward 0.506 |
+| Backtest over 433 test days | Model F −1.47% (−4.65% after costs) vs Buy and Hold −20.56%; not different from random signals (p = 0.36) |
+| Do users understand the explanations? | Not demonstrated. SUS 62.9 (n = 30), objective comprehension 1.9 out of 6 |
+
+A single seed can show a +9.54 point F1 gain for sentiment, which disappears across 10 seeds. That is the core contribution of this work: multi-seed evaluation, a frozen decision threshold, a shuffled-label control, block bootstrap, walk-forward validation, and permutation tests.
+
+## How it works
 
 ```
-Berita (GDELT, CoinDesk)  ──►  Skor sentimen −10..+10 (Claude Haiku 4.5, zero-shot, 3 prompt)  ─┐
-Harga & metrik (Coin Metrics) ► 11 indikator teknikal                                          ├─► LSTM 2×64, jendela 20 hari ─► P(naik) ─► penjelasan
-Fear and Greed Index  ───────►  skala 0..1                                                     ─┘      (13 fitur, Model A–F)           (oklusi + LLM + validator)
+News (GDELT, CoinDesk)  ───►  Sentiment score −10..+10 (Claude Haiku 4.5, zero-shot, 3 prompts) ─┐
+Prices & metrics (Coin Metrics) ► 11 technical indicators                                       ├─► LSTM 2×64, 20-day window ─► P(up) ─► explanation
+Fear and Greed Index  ──────►  scaled 0..1                                                      ─┘     (13 features, Models A–F)      (occlusion + LLM + validator)
 ```
 
-- **Model A sampai F** menguji kombinasi fitur teknikal, sentimen, dan FGI (ablation study), masing-masing 10 seed.
-- **Validasi manusia** untuk skor sentimen: 654 hari berlabel manual, label ulang buta, dua penilai tamu, pembanding FinBERT dan CryptoBERT.
-- **Lapisan penjelas** memakai atribusi oklusi, narasi LLM, dan validator angka, dengan templat cadangan.
+- **Models A to F** test combinations of technical features, sentiment, and FGI (an ablation study), each trained with 10 seeds.
+- **Human validation** of the sentiment scores: 654 manually labeled days, a blind re-label, two guest raters, and FinBERT and CryptoBERT as comparators.
+- **Explanation layer** uses occlusion attribution, an LLM-written narrative, and a numeric validator, with a template fallback.
 
-## Struktur repositori
+## Repository layout
 
-| Folder | Isi |
+| Folder | Contents |
 |---|---|
-| `notebooks/` | Notebook utama: pengambilan data, sentimen, pelatihan Model A–F, evaluasi, dan backtesting |
-| `scripts/` | Pipeline data (pembersihan berita, GDELT, sentimen harian) dan modul model |
-| `data/` | Data bersih dan hasil: berita, sentimen harian, label manual, metrik harga, artefak model |
-| `tools/` | Alat pelabelan manual (`labeler`) dan evaluasi kesepakatan skor (`sentiment_eval`) |
-| `analysis/` | Analisis kuesioner SUS dan pemahaman |
-| `webapp/` | Situs web prediksi (FastAPI), tes, dan konfigurasi deploy |
-| `docs/` | Rancangan dan rencana pengembangan situs |
+| `notebooks/` | Main notebook: data collection, sentiment, Model A–F training, evaluation, and backtesting |
+| `scripts/` | Data pipeline (news cleaning, GDELT, daily sentiment) and model modules |
+| `data/` | Clean data and results: news, daily sentiment, manual labels, price metrics, model artifacts |
+| `tools/` | Manual labeling tool (`labeler`) and score-agreement evaluation (`sentiment_eval`) |
+| `analysis/` | SUS and comprehension questionnaire analysis |
+| `webapp/` | Prediction web app (FastAPI), tests, and deployment configuration |
+| `docs/` | Design and implementation plans for the web app, and README images |
 
-## Mulai cepat
+## Quick start
 
-### Situs web
+### Web app
 
 ```bash
 cd webapp
 uv venv --python 3.12 .venv && source .venv/bin/activate
 uv pip install -r requirements-dev.txt
-echo 'ANTHROPIC_API_KEY=...' > .env            # tidak ikut git
-python -m app.jobs --prices-only               # harga dan grafik tanpa model dan tanpa API key
+echo 'ANTHROPIC_API_KEY=...' > .env            # not tracked by git
+python -m app.jobs --prices-only               # prices and charts only, no model and no API key
 uvicorn app.main:app --port 8000               # http://127.0.0.1:8000
 ```
 
-Prediksi penuh membutuhkan artefak model di `data/model_artifacts/`; rinciannya di [webapp/README.md](webapp/README.md).
+Full predictions need the model artifacts in `data/model_artifacts/`; details are in [webapp/README.md](webapp/README.md).
 
-### Menjalankan ulang penelitian
+### Re-running the research
 
 ```bash
 pip install -r scripts/model/requirements.txt
 jupyter lab notebooks/Tugas_Akhir_Hans_Bitcoin_Prediction_Trend.ipynb
 ```
 
-Notebook semula dijalankan di Google Colab; jalur Drive di sel awal perlu disesuaikan bila dijalankan lokal. Skor sentimen disimpan di cache (`data/sentiment_cache*.csv`) sehingga hasil dapat direplikasi tanpa memanggil ulang LLM. Claude Haiku 4.5 berstatus legacy dengan penghentian paling cepat 15 Oktober 2026.
+The notebook was originally run on Google Colab, so the Drive paths in the first cells need adjusting for a local run. Sentiment scores are cached (`data/sentiment_cache*.csv`), so results can be replicated without calling the LLM again. Claude Haiku 4.5 is a legacy model, with retirement no earlier than 15 October 2026.
 
-### Tes
+### Tests
 
 ```bash
 cd webapp && pytest && npm install && npm run test:js
 ```
 
-## Data dan privasi
+## Data and privacy
 
-- Data kuesioner mentah dan identitas responden **tidak** disertakan; hanya hasil agregat.
-- Label manual berisi penilaian peneliti atas judul berita; judul berasal dari sumber publik.
-- Berkas besar (`data/news_combined.csv`, `data/model_artifacts/`) dapat dipindah ke Git LFS sebelum diunggah.
+- Raw questionnaire data and respondent identities are **not** included, only aggregate results.
+- The manual labels are the researcher's ratings of news headlines; the headlines come from public sources.
+- Large files (`data/news_combined.csv`, `data/model_artifacts/`) can be moved to Git LFS before uploading.
 
-## Catatan model dan lisensi data
+## Model and data licensing notes
 
-- FinBERT (`ProsusAI/finbert`) berlisensi CC BY-NC-SA 4.0 dan CryptoBERT (`ElKulako/cryptobert`) MIT; keduanya hanya dipakai sebagai pembanding.
-- Kode dan dokumentasi berlisensi [MIT](LICENSE). Lisensi ini tidak mencakup judul berita dan data pihak ketiga (GDELT, CoinDesk, Coin Metrics, Fear and Greed Index), yang tetap tunduk pada ketentuan sumbernya.
+- FinBERT (`ProsusAI/finbert`) is licensed CC BY-NC-SA 4.0 and CryptoBERT (`ElKulako/cryptobert`) is MIT; both are used only as comparators.
+- The code and documentation are released under the [MIT license](LICENSE). That license does not cover news headlines or third-party data (GDELT, CoinDesk, Coin Metrics, Fear and Greed Index), which remain subject to their sources' terms.
 
-## Lisensi
+## License
 
-MIT. Lihat [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
 
-## Sitasi
+## Citation
 
-Jika memakai repositori ini, kutip Tugas Akhir: Hans Christian Cakrawangsa, *Sistem Prediksi Tren Harga Bitcoin Berbasis LSTM dengan Integrasi Sentimen Berita Berbasis LLM dan Fear and Greed Index*, Institut Teknologi Sepuluh Nopember, 2026.
-
----
-
-### English summary
-
-A research codebase and web app testing whether LLM-derived news sentiment and the Fear and Greed Index improve LSTM prediction of Bitcoin's daily direction. Under a strict protocol (10 seeds, frozen threshold, shuffled-label control, block bootstrap, walk-forward, permutation tests), **no reliable improvement is found**; models sit near chance (AUC ≈ 0.5). The contribution is the evaluation protocol. Not financial advice.
+If you use this repository, please cite the thesis: Hans Christian Cakrawangsa, *A Bitcoin Price Trend Prediction System Based on LSTM with LLM-Based News Sentiment and the Fear and Greed Index* (Indonesian title: *Sistem Prediksi Tren Harga Bitcoin Berbasis LSTM dengan Integrasi Sentimen Berita Berbasis LLM dan Fear and Greed Index*), Institut Teknologi Sepuluh Nopember, 2026.
